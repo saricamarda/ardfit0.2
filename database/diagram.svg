@@ -1,0 +1,304 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1100" width="1500" height="1100" role="img" aria-labelledby="diagTitle diagDesc">
+  <title id="diagTitle">ARDFIT Veritabanı İlişki Şeması (ER Diyagramı)</title>
+  <desc id="diagDesc">ARDFIT spor salonu yönetim sistemi veritabanı: 8 tablo, 6 yabancı anahtar ilişkisi, 3 trigger ve denetim tablosu.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B0F09"/>
+      <stop offset="0.55" stop-color="#0E140C"/>
+      <stop offset="1" stop-color="#0A0E08"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#C6FF00" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#C6FF00" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7DD3FC" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#7DD3FC" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      text { font-family: "Segoe UI", "Bahnschrift", Arial, sans-serif; }
+      .card { fill: #121810; stroke: #2C3D23; stroke-width: 1.5; }
+      .head { fill: #1D2A15; }
+      .bar { fill: #C6FF00; }
+      .title { fill: #F2F8EC; font-weight: 700; font-size: 15px; letter-spacing: .3px; }
+      .t { fill: #D9E5CE; font-size: 13px; }
+      .pk { fill: #F5FFE6; font-weight: 600; }
+      .sep { stroke: #202D18; stroke-width: 1; }
+      .rel { fill: none; stroke: #9CCF5A; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+      .dot { fill: #C6FF00; stroke: #0E140C; stroke-width: 1.5; }
+      .pill { fill: #10160D; stroke: #35502A; stroke-width: 1; }
+      .rel-label { fill: #CFE4BC; font-size: 11.5px; font-weight: 600; letter-spacing: .2px; }
+      .b-pk { fill: #C6FF00; }
+      .b-fk { fill: #7DD3FC; }
+      .b-uq { fill: #FBBF24; }
+      .b-pk-t { fill: #10160D; font-size: 9.5px; font-weight: 800; }
+      .b-fk-t { fill: #08222E; font-size: 9.5px; font-weight: 800; }
+      .b-uq-t { fill: #2B1A00; font-size: 9.5px; font-weight: 800; }
+      .note { fill: #8FA37E; font-size: 11.5px; font-style: italic; }
+      .brand { fill: #F2F8EC; font-weight: 800; font-size: 30px; letter-spacing: 1px; }
+      .brand-accent { fill: #C6FF00; font-weight: 800; font-size: 30px; letter-spacing: 1px; }
+      .sub { fill: #9FB38E; font-size: 13.5px; }
+      .legend { fill: #B7C9A7; font-size: 12px; }
+    </style>
+  </defs>
+
+  
+  <rect width="1500" height="1100" fill="url(#bg)"/>
+  <circle cx="1380" cy="940" r="420" fill="url(#glow1)"/>
+  <circle cx="110" cy="130" r="380" fill="url(#glow2)"/>
+
+  
+  <rect x="60" y="34" width="6" height="52" rx="3" class="bar"/>
+  <text x="80" y="56" class="brand">ARD<tspan class="brand-accent">FIT</tspan></text>
+  <text x="80" y="82" class="sub">Spor Salonu Yönetim Sistemi — İlişkisel Veritabanı Şeması · 8 Tablo · 6 Yabancı Anahtar İlişkisi</text>
+
+  
+  <g transform="translate(985,50)">
+    <rect x="0" y="0" width="40" height="18" rx="9" class="b-pk"/>
+    <text x="20" y="12.5" text-anchor="middle" class="b-pk-t">PK</text>
+    <text x="48" y="13" class="legend">Birincil Anahtar</text>
+
+    <rect x="176" y="0" width="40" height="18" rx="9" class="b-fk"/>
+    <text x="196" y="12.5" text-anchor="middle" class="b-fk-t">FK</text>
+    <text x="224" y="13" class="legend">Yabancı Anahtar</text>
+
+    <rect x="362" y="0" width="40" height="18" rx="9" class="b-uq"/>
+    <text x="382" y="12.5" text-anchor="middle" class="b-uq-t">UQ</text>
+    <text x="410" y="13" class="legend">Tekil (UNIQUE)</text>
+  </g>
+
+  
+  <g>
+    
+    <path class="rel" d="M370 258 C455 258 470 222 560 222"/>
+    <circle class="dot" cx="370" cy="258" r="3.5"/>
+    <circle class="dot" cx="560" cy="222" r="3.5"/>
+    <rect class="pill" x="383" y="213" width="166" height="20" rx="10"/>
+    <text class="rel-label" x="466" y="227" text-anchor="middle">UyeID · 1 : N (CASCADE)</text>
+
+    
+    <path class="rel" d="M880 246 C960 246 1030 230 1110 230"/>
+    <circle class="dot" cx="880" cy="246" r="3.5"/>
+    <circle class="dot" cx="1110" cy="230" r="3.5"/>
+    <rect class="pill" x="943" y="212" width="104" height="20" rx="10"/>
+    <text class="rel-label" x="995" y="226" text-anchor="middle">PlanID · N : 1</text>
+
+    
+    <path class="rel" d="M720 364 L720 480"/>
+    <circle class="dot" cx="720" cy="364" r="3.5"/>
+    <circle class="dot" cx="720" cy="480" r="3.5"/>
+    <rect class="pill" x="635" y="438" width="170" height="20" rx="10"/>
+    <text class="rel-label" x="720" y="452" text-anchor="middle">UyelikID · 1 : N (CASCADE)</text>
+
+    
+    <path class="rel" d="M215 480 L215 438 Q215 424 229 424 L1006 424 Q1020 424 1020 438 L1020 512 Q1020 526 1034 526 L1110 526"/>
+    <circle class="dot" cx="215" cy="480" r="3.5"/>
+    <circle class="dot" cx="1110" cy="526" r="3.5"/>
+    <rect class="pill" x="421" y="399" width="118" height="20" rx="10"/>
+    <text class="rel-label" x="480" y="413" text-anchor="middle">EgitmenID · 1 : N</text>
+
+    
+    <path class="rel" d="M60 300 L42 300 Q28 300 28 314 L28 888 Q28 902 42 902 L560 902"/>
+    <circle class="dot" cx="60" cy="300" r="3.5"/>
+    <circle class="dot" cx="560" cy="902" r="3.5"/>
+    <rect class="pill" x="207" y="876" width="166" height="20" rx="10"/>
+    <text class="rel-label" x="290" y="890" text-anchor="middle">UyeID · 1 : N (CASCADE)</text>
+
+    
+    <path class="rel" d="M1250 692 L1250 754 Q1250 768 1236 768 L834 768 Q820 768 820 782 L820 830"/>
+    <circle class="dot" cx="1250" cy="692" r="3.5"/>
+    <circle class="dot" cx="820" cy="830" r="3.5"/>
+    <rect class="pill" x="950" y="742" width="170" height="20" rx="10"/>
+    <text class="rel-label" x="1035" y="756" text-anchor="middle">DersID · 1 : N (CASCADE)</text>
+  </g>
+
+  
+
+  
+  <g transform="translate(60,130)">
+    <rect class="card" width="310" height="262" rx="12"/>
+    <rect class="head" x="1" y="1" width="308" height="35" rx="10"/>
+    <rect class="bar" x="12" y="9" width="3.5" height="19" rx="1.7"/>
+    <text class="title" x="24" y="24">Uyeler — Üyeler</text>
+    <line class="sep" x1="10" y1="60" x2="300" y2="60"/>
+    <line class="sep" x1="10" y1="84" x2="300" y2="84"/>
+    <line class="sep" x1="10" y1="108" x2="300" y2="108"/>
+    <line class="sep" x1="10" y1="132" x2="300" y2="132"/>
+    <line class="sep" x1="10" y1="156" x2="300" y2="156"/>
+    <line class="sep" x1="10" y1="180" x2="300" y2="180"/>
+    <line class="sep" x1="10" y1="204" x2="300" y2="204"/>
+    <line class="sep" x1="10" y1="228" x2="300" y2="228"/>
+    <text class="t pk" x="16" y="52.5">UyeID</text>
+    <rect x="253" y="40" width="40" height="16" rx="8" class="b-pk"/><text x="273" y="51.5" text-anchor="middle" class="b-pk-t">PK</text>
+    <text class="t" x="16" y="76.5">Ad</text>
+    <text class="t" x="16" y="100.5">Soyad</text>
+    <text class="t" x="16" y="124.5">Telefon</text>
+    <rect x="253" y="112" width="40" height="16" rx="8" class="b-uq"/><text x="273" y="123.5" text-anchor="middle" class="b-uq-t">UQ</text>
+    <text class="t" x="16" y="148.5">Email</text>
+    <text class="t" x="16" y="172.5">DogumTarihi</text>
+    <text class="t" x="16" y="196.5">Cinsiyet</text>
+    <text class="t" x="16" y="220.5">KayitTarihi</text>
+    <text class="t" x="16" y="244.5">Aktif</text>
+  </g>
+
+  
+  <g transform="translate(1110,130)">
+    <rect class="card" width="310" height="190" rx="12"/>
+    <rect class="head" x="1" y="1" width="308" height="35" rx="10"/>
+    <rect class="bar" x="12" y="9" width="3.5" height="19" rx="1.7"/>
+    <text class="title" x="24" y="24">UyelikPlanlari — Planlar</text>
+    <line class="sep" x1="10" y1="60" x2="300" y2="60"/>
+    <line class="sep" x1="10" y1="84" x2="300" y2="84"/>
+    <line class="sep" x1="10" y1="108" x2="300" y2="108"/>
+    <line class="sep" x1="10" y1="132" x2="300" y2="132"/>
+    <line class="sep" x1="10" y1="156" x2="300" y2="156"/>
+    <text class="t pk" x="16" y="52.5">PlanID</text>
+    <rect x="253" y="40" width="40" height="16" rx="8" class="b-pk"/><text x="273" y="51.5" text-anchor="middle" class="b-pk-t">PK</text>
+    <text class="t" x="16" y="76.5">PlanAdi</text>
+    <rect x="253" y="64" width="40" height="16" rx="8" class="b-uq"/><text x="273" y="75.5" text-anchor="middle" class="b-uq-t">UQ</text>
+    <text class="t" x="16" y="100.5">SureAy</text>
+    <text class="t" x="16" y="124.5">Fiyat</text>
+    <text class="t" x="16" y="148.5">Aciklama</text>
+    <text class="t" x="16" y="172.5">Aktif</text>
+  </g>
+
+  
+  <g transform="translate(560,150)">
+    <rect class="card" width="320" height="214" rx="12"/>
+    <rect class="head" x="1" y="1" width="318" height="35" rx="10"/>
+    <rect class="bar" x="12" y="9" width="3.5" height="19" rx="1.7"/>
+    <text class="title" x="24" y="24">Uyelikler — Üyelikler</text>
+    <line class="sep" x1="10" y1="60" x2="310" y2="60"/>
+    <line class="sep" x1="10" y1="84" x2="310" y2="84"/>
+    <line class="sep" x1="10" y1="108" x2="310" y2="108"/>
+    <line class="sep" x1="10" y1="132" x2="310" y2="132"/>
+    <line class="sep" x1="10" y1="156" x2="310" y2="156"/>
+    <line class="sep" x1="10" y1="180" x2="310" y2="180"/>
+    <text class="t pk" x="16" y="52.5">UyelikID</text>
+    <rect x="263" y="40" width="40" height="16" rx="8" class="b-pk"/><text x="283" y="51.5" text-anchor="middle" class="b-pk-t">PK</text>
+    <text class="t" x="16" y="76.5">UyeID</text>
+    <rect x="263" y="64" width="40" height="16" rx="8" class="b-fk"/><text x="283" y="75.5" text-anchor="middle" class="b-fk-t">FK</text>
+    <text class="t" x="16" y="100.5">PlanID</text>
+    <rect x="263" y="88" width="40" height="16" rx="8" class="b-fk"/><text x="283" y="99.5" text-anchor="middle" class="b-fk-t">FK</text>
+    <text class="t" x="16" y="124.5">BaslangicTarihi</text>
+    <text class="t" x="16" y="148.5">BitisTarihi</text>
+    <text class="t" x="16" y="172.5">Durum</text>
+    <text class="t" x="16" y="196.5">OlusturmaTarihi</text>
+  </g>
+
+  
+  <g transform="translate(560,480)">
+    <rect class="card" width="320" height="190" rx="12"/>
+    <rect class="head" x="1" y="1" width="318" height="35" rx="10"/>
+    <rect class="bar" x="12" y="9" width="3.5" height="19" rx="1.7"/>
+    <text class="title" x="24" y="24">Odemeler — Ödemeler</text>
+    <line class="sep" x1="10" y1="60" x2="310" y2="60"/>
+    <line class="sep" x1="10" y1="84" x2="310" y2="84"/>
+    <line class="sep" x1="10" y1="108" x2="310" y2="108"/>
+    <line class="sep" x1="10" y1="132" x2="310" y2="132"/>
+    <line class="sep" x1="10" y1="156" x2="310" y2="156"/>
+    <text class="t pk" x="16" y="52.5">OdemeID</text>
+    <rect x="263" y="40" width="40" height="16" rx="8" class="b-pk"/><text x="283" y="51.5" text-anchor="middle" class="b-pk-t">PK</text>
+    <text class="t" x="16" y="76.5">UyelikID</text>
+    <rect x="263" y="64" width="40" height="16" rx="8" class="b-fk"/><text x="283" y="75.5" text-anchor="middle" class="b-fk-t">FK</text>
+    <text class="t" x="16" y="100.5">Tutar</text>
+    <text class="t" x="16" y="124.5">OdemeTarihi</text>
+    <text class="t" x="16" y="148.5">OdemeYontemi</text>
+    <text class="t" x="16" y="172.5">Aciklama</text>
+  </g>
+
+  
+  <g transform="translate(60,480)">
+    <rect class="card" width="310" height="238" rx="12"/>
+    <rect class="head" x="1" y="1" width="308" height="35" rx="10"/>
+    <rect class="bar" x="12" y="9" width="3.5" height="19" rx="1.7"/>
+    <text class="title" x="24" y="24">Egitmenler — Eğitmenler</text>
+    <line class="sep" x1="10" y1="60" x2="300" y2="60"/>
+    <line class="sep" x1="10" y1="84" x2="300" y2="84"/>
+    <line class="sep" x1="10" y1="108" x2="300" y2="108"/>
+    <line class="sep" x1="10" y1="132" x2="300" y2="132"/>
+    <line class="sep" x1="10" y1="156" x2="300" y2="156"/>
+    <line class="sep" x1="10" y1="180" x2="300" y2="180"/>
+    <line class="sep" x1="10" y1="204" x2="300" y2="204"/>
+    <text class="t pk" x="16" y="52.5">EgitmenID</text>
+    <rect x="253" y="40" width="40" height="16" rx="8" class="b-pk"/><text x="273" y="51.5" text-anchor="middle" class="b-pk-t">PK</text>
+    <text class="t" x="16" y="76.5">Ad</text>
+    <text class="t" x="16" y="100.5">Soyad</text>
+    <text class="t" x="16" y="124.5">Uzmanlik</text>
+    <text class="t" x="16" y="148.5">Telefon</text>
+    <text class="t" x="16" y="172.5">Maas</text>
+    <text class="t" x="16" y="196.5">IseGirisTarihi</text>
+    <text class="t" x="16" y="220.5">Aktif</text>
+  </g>
+
+  
+  <g transform="translate(1110,430)">
+    <rect class="card" width="310" height="262" rx="12"/>
+    <rect class="head" x="1" y="1" width="308" height="35" rx="10"/>
+    <rect class="bar" x="12" y="9" width="3.5" height="19" rx="1.7"/>
+    <text class="title" x="24" y="24">Dersler — Dersler</text>
+    <line class="sep" x1="10" y1="60" x2="300" y2="60"/>
+    <line class="sep" x1="10" y1="84" x2="300" y2="84"/>
+    <line class="sep" x1="10" y1="108" x2="300" y2="108"/>
+    <line class="sep" x1="10" y1="132" x2="300" y2="132"/>
+    <line class="sep" x1="10" y1="156" x2="300" y2="156"/>
+    <line class="sep" x1="10" y1="180" x2="300" y2="180"/>
+    <line class="sep" x1="10" y1="204" x2="300" y2="204"/>
+    <line class="sep" x1="10" y1="228" x2="300" y2="228"/>
+    <text class="t pk" x="16" y="52.5">DersID</text>
+    <rect x="253" y="40" width="40" height="16" rx="8" class="b-pk"/><text x="273" y="51.5" text-anchor="middle" class="b-pk-t">PK</text>
+    <text class="t" x="16" y="76.5">DersAdi</text>
+    <text class="t" x="16" y="100.5">EgitmenID</text>
+    <rect x="253" y="88" width="40" height="16" rx="8" class="b-fk"/><text x="273" y="99.5" text-anchor="middle" class="b-fk-t">FK</text>
+    <text class="t" x="16" y="124.5">Salon</text>
+    <text class="t" x="16" y="148.5">Kapasite</text>
+    <text class="t" x="16" y="172.5">Gun</text>
+    <text class="t" x="16" y="196.5">BaslangicSaati</text>
+    <text class="t" x="16" y="220.5">SureDk</text>
+    <text class="t" x="16" y="244.5">Aktif</text>
+  </g>
+
+  
+  <g transform="translate(560,830)">
+    <rect class="card" width="320" height="142" rx="12"/>
+    <rect class="head" x="1" y="1" width="318" height="35" rx="10"/>
+    <rect class="bar" x="12" y="9" width="3.5" height="19" rx="1.7"/>
+    <text class="title" x="24" y="24">DersKayitlari — Ders Kayıtları</text>
+    <line class="sep" x1="10" y1="60" x2="310" y2="60"/>
+    <line class="sep" x1="10" y1="84" x2="310" y2="84"/>
+    <line class="sep" x1="10" y1="108" x2="310" y2="108"/>
+    <text class="t pk" x="16" y="52.5">KayitID</text>
+    <rect x="263" y="40" width="40" height="16" rx="8" class="b-pk"/><text x="283" y="51.5" text-anchor="middle" class="b-pk-t">PK</text>
+    <text class="t" x="16" y="76.5">UyeID</text>
+    <rect x="221" y="64" width="36" height="16" rx="8" class="b-fk"/><text x="239" y="75.5" text-anchor="middle" class="b-fk-t">FK</text>
+    <rect x="263" y="64" width="40" height="16" rx="8" class="b-uq"/><text x="283" y="75.5" text-anchor="middle" class="b-uq-t">UQ</text>
+    <text class="t" x="16" y="100.5">DersID</text>
+    <rect x="221" y="88" width="36" height="16" rx="8" class="b-fk"/><text x="239" y="99.5" text-anchor="middle" class="b-fk-t">FK</text>
+    <rect x="263" y="88" width="40" height="16" rx="8" class="b-uq"/><text x="283" y="99.5" text-anchor="middle" class="b-uq-t">UQ</text>
+    <text class="t" x="16" y="124.5">KayitTarihi</text>
+  </g>
+
+  
+  <g transform="translate(1110,800)">
+    <rect class="card" width="310" height="232" rx="12"/>
+    <rect class="head" x="1" y="1" width="308" height="35" rx="10"/>
+    <rect class="bar" x="12" y="9" width="3.5" height="19" rx="1.7"/>
+    <text class="title" x="24" y="24">DenetimKaydi — Denetim Kaydı</text>
+    <line class="sep" x1="10" y1="60" x2="300" y2="60"/>
+    <line class="sep" x1="10" y1="84" x2="300" y2="84"/>
+    <line class="sep" x1="10" y1="108" x2="300" y2="108"/>
+    <line class="sep" x1="10" y1="132" x2="300" y2="132"/>
+    <line class="sep" x1="10" y1="156" x2="300" y2="156"/>
+    <line class="sep" x1="10" y1="180" x2="300" y2="180"/>
+    <text class="t pk" x="16" y="52.5">DenetimID</text>
+    <rect x="253" y="40" width="40" height="16" rx="8" class="b-pk"/><text x="273" y="51.5" text-anchor="middle" class="b-pk-t">PK</text>
+    <text class="t" x="16" y="76.5">TabloAdi</text>
+    <text class="t" x="16" y="100.5">Islem</text>
+    <text class="t" x="16" y="124.5">KayitID</text>
+    <text class="t" x="16" y="148.5">Aciklama</text>
+    <text class="t" x="16" y="172.5">Kullanici</text>
+    <text class="t" x="16" y="196.5">Tarih</text>
+    <text class="note" x="16" y="220">Trigger'lar doldurur · bağımsız denetim tablosu</text>
+  </g>
+</svg>
