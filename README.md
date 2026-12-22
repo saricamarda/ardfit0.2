@@ -40,6 +40,7 @@ Projeyi konu konu ayırarak adım adım commit'ledim; böylece her aşamada ne y
 2. `feat(app)` — WinForms masaüstü uygulaması, ekran görüntüleri ve kısayollar.
 3. `docs+site` — README, ER diyagramı ve statik tanıtım sayfası.
 4. **`feat(store)` (v1.1.0)** — Projenin adı **ARDFIT → FIT** olarak değiştirildi (veritabanı adı dahil: `FitDB`), yeni **Mağaza (supplement satış)** modülü eklendi: 2 yeni tablo, 14 yeni hazır komut, 2 yeni view, 3 yeni trigger, 3 yeni index, 3 yeni uygulama sayfası, 2 yeni rapor, 27 yeni test ve güncel ekran görüntüleri.
+5. **`feat(db): tek dosya`** — Bütün SQL kurulumu tek dosyada toplandı: `database/FitDB_TekDosya.sql` (yedi adım tek dosyada) ve onu üreten `scripts/tek-dosya.ps1`; `deploy.ps1 -SingleFile` ile tek dosyadan kurulum.
 
 ---
 
@@ -282,6 +283,24 @@ powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
 ```
 
 Betik `database` klasöründeki dosyaları sırayla çalıştırır: `00_create_database.sql` → `01_tables.sql` → `02_indexes.sql` → `03_views.sql` → `04_procedures.sql` → `05_triggers.sql` → `06_seed.sql`. Sunucu adı farklıysa `-Server ".\SQLEXPRESS"` gibi bir parametre verebilirsiniz; uygulamadaki sunucu adı da "Bağlantı Ayarları" penceresinden değiştirilebilir.
+
+### Tek dosya ile kurulum
+
+Bütün kurulum tek bir SQL dosyasında da duruyor: **`database/FitDB_TekDosya.sql`**. Dosya yedi adımı sırayla içeriyor (veritabanı → tablolar → index'ler → view'lar → komutlar → trigger'lar → örnek veriler); SSMS'te açıp F5'e basmak ya da şu komutu çalıştırmak yeterli:
+
+```powershell
+# tek dosyayla kurulum (kurulum betiğinin tek dosya modu)
+powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1 -SingleFile
+
+# veya doğrudan sqlcmd ile
+sqlcmd -S localhost -E -C -b -f 65001 -i database\FitDB_TekDosya.sql
+```
+
+Tek dosya, `database` klasöründeki yedi kaynak dosyadan üretiliyor. Kaynak dosyalarda değişiklik yaptıktan sonra yeniden üretmek için:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\tek-dosya.ps1
+```
 
 Veritabanını sıfırdan kurmak isterseniz önce eski `FitDB` veritabanını silin:
 
