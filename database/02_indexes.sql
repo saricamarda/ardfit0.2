@@ -1,5 +1,5 @@
 
-USE ArdFitDB;
+USE FitDB;
 GO
 SET NOCOUNT ON;
 GO
@@ -82,6 +82,32 @@ BEGIN
     CREATE NONCLUSTERED INDEX IX_Denetim_Tarih
         ON dbo.DenetimKaydi (Tarih DESC)
         INCLUDE (TabloAdi, Islem, KayitID);
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Supplementler_AdMarka' AND object_id = OBJECT_ID(N'dbo.Supplementler'))
+BEGIN
+    CREATE NONCLUSTERED INDEX IX_Supplementler_AdMarka
+        ON dbo.Supplementler (Ad, Marka)
+        INCLUDE (Kategori, Miktar, Fiyat, Stok, Aktif);
+END
+GO
+
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SupplementSatis_Tarih' AND object_id = OBJECT_ID(N'dbo.SupplementSatislari'))
+BEGIN
+    CREATE NONCLUSTERED INDEX IX_SupplementSatis_Tarih
+        ON dbo.SupplementSatislari (SatisTarihi DESC)
+        INCLUDE (SupplementID, UyeID, Adet, ToplamTutar);
+END
+GO
+
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SupplementSatis_UyeID' AND object_id = OBJECT_ID(N'dbo.SupplementSatislari'))
+BEGIN
+    CREATE NONCLUSTERED INDEX IX_SupplementSatis_UyeID
+        ON dbo.SupplementSatislari (UyeID)
+        INCLUDE (SupplementID, Adet, ToplamTutar, SatisTarihi);
 END
 GO
 

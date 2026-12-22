@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace ArdFit;
+namespace Fit;
 
 
 public sealed class NavButton : Button

@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace ArdFit;
+namespace Fit;
 
 internal static class Program
 {

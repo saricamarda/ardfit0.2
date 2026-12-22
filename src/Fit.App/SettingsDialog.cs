@@ -1,4 +1,4 @@
-namespace ArdFit;
+namespace Fit;
 
 
 public sealed class SettingsDialog : Form
@@ -29,7 +29,7 @@ public sealed class SettingsDialog : Form
 
         var desc = new Label
         {
-            Text = "ArdFit yalnızca stored procedure çağırır. Sunucu adını ve veritabanını bağlantı dizesinde belirtin.",
+            Text = "FIT yalnızca stored procedure çağırır. Sunucu adını ve veritabanını bağlantı dizesinde belirtin.",
             AutoSize = false,
             Size = new Size(632, 34),
             Location = new Point(24, 52),
@@ -41,14 +41,14 @@ public sealed class SettingsDialog : Form
         var lbl = Ui.Label("BAĞLANTI DİZESİ", 8.5f, Theme.Muted, FontStyle.Bold);
         lbl.Location = new Point(24, 94);
 
-        _txtConnection = Ui.Input("Server=localhost;Database=ArdFitDB;...");
+        _txtConnection = Ui.Input("Server=localhost;Database=FitDB;...");
         _txtConnection.Location = new Point(24, 118);
         _txtConnection.Width = 632;
         _txtConnection.Text = Settings.ConnectionString;
 
         var hint = new Label
         {
-            Text = "Örnek:  Server=localhost;Database=ArdFitDB;Integrated Security=True;TrustServerCertificate=True;Encrypt=False;\nSQLEXPRESS için:  Server=.\\SQLEXPRESS;Database=ArdFitDB;Integrated Security=True;TrustServerCertificate=True;Encrypt=False;",
+            Text = "Örnek:  Server=localhost;Database=FitDB;Integrated Security=True;TrustServerCertificate=True;Encrypt=False;\nSQLEXPRESS için:  Server=.\\SQLEXPRESS;Database=FitDB;Integrated Security=True;TrustServerCertificate=True;Encrypt=False;",
             AutoSize = false,
             Size = new Size(632, 40),
             Location = new Point(24, 158),

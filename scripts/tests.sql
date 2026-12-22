@@ -1,5 +1,5 @@
 
-USE ArdFitDB;
+USE FitDB;
 GO
 SET NOCOUNT ON;
 
@@ -39,12 +39,23 @@ BEGIN TRY
     DECLARE @R9  TABLE (OdemeID INT, Uye NVARCHAR(101), PlanAdi NVARCHAR(60), Tutar DECIMAL(10,2), OdemeTarihi DATETIME2(0), OdemeYontemi NVARCHAR(20));
     DECLARE @R10 TABLE (DenetimID INT, TabloAdi NVARCHAR(50), Islem NVARCHAR(20), KayitID INT, Aciklama NVARCHAR(400), Kullanici NVARCHAR(100), Tarih DATETIME2(0));
     DECLARE @R11 TABLE (Durum INT, Veritabani NVARCHAR(128), Kullanici NVARCHAR(128));
+    DECLARE @SuppL   TABLE (SupplementID INT, Ad NVARCHAR(80), Marka NVARCHAR(50), Kategori NVARCHAR(30),
+                            Miktar INT, Fiyat DECIMAL(10,2), Stok INT, Aktif BIT, StokDurumu NVARCHAR(20));
+    DECLARE @SSatisL TABLE (SatisID INT, UyeID INT, UyeAdSoyad NVARCHAR(101), SupplementID INT,
+                            SupplementAd NVARCHAR(131), Kategori NVARCHAR(30), Adet INT,
+                            BirimFiyat DECIMAL(10,2), ToplamTutar DECIMAL(10,2), SatisTarihi DATETIME2(0));
+    DECLARE @M1     TABLE (Yil INT, Ay INT, SatisSayisi INT, ToplamGelir DECIMAL(38,2));
+    DECLARE @M2     TABLE (SupplementID INT, Urun NVARCHAR(131), Kategori NVARCHAR(30), SatisSayisi INT,
+                            SatilanAdet INT, ToplamGelir DECIMAL(38,2), Stok INT);
+    DECLARE @M3     TABLE (AktifUrun INT, BuAySatis INT, BuAyGelir DECIMAL(38,2), KritikStok INT, ToplamStok INT);
+    DECLARE @daireID INT;
 
     DECLARE @uyeID INT, @uyeID2 INT, @uyeID3 INT, @planID INT, @planID2 INT, @egitmenID INT,
             @dersID INT, @dersIDCap INT, @dersIDAlt INT, @dersIDSil INT, @uyelikID INT,
             @uyelikBek INT, @uyelikGecmis INT, @uyelikC INT, @odemeID INT, @odemeID2 INT,
             @odemeC INT, @kayitID INT, @bugun DATE = CAST(GETDATE() AS DATE),
-            @denetimOnce INT, @denetimSonra INT, @gecmisBas DATE;
+            @denetimOnce INT, @denetimSonra INT, @gecmisBas DATE,
+            @suppID INT, @suppID2 INT, @suppID3 INT, @suppID4 INT, @suppSatisID INT, @suppSatisID2 INT;
 
     
 
@@ -52,45 +63,45 @@ BEGIN TRY
         CASE WHEN CAST(DATABASEPROPERTYEX(DB_NAME(), 'Collation') AS NVARCHAR(60)) = N'Turkish_CI_AS' THEN 1 ELSE 0 END,
         CAST(DATABASEPROPERTYEX(DB_NAME(), 'Collation') AS NVARCHAR(60));
 
-    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'8 kullanıcı tablosu mevcut',
-        CASE WHEN (SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0) = 8 THEN 1 ELSE 0 END,
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'10 kullanıcı tablosu mevcut (8 + 2 mağaza)',
+        CASE WHEN (SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0) = 10 THEN 1 ELSE 0 END,
         CAST((SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0) AS NVARCHAR(20));
 
-    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Tüm tabloların birincil anahtarı var (8 PK)',
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Tüm tabloların birincil anahtarı var (10 PK)',
         CASE WHEN (SELECT COUNT(*) FROM sys.tables t
                    WHERE t.is_ms_shipped = 0
-                     AND EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.object_id AND i.is_primary_key = 1)) = 8
+                     AND EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.object_id AND i.is_primary_key = 1)) = 10
              THEN 1 ELSE 0 END, NULL;
 
-    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Tablolar arası 6 yabancı anahtar tanımlı',
-        CASE WHEN (SELECT COUNT(*) FROM sys.foreign_keys) = 6 THEN 1 ELSE 0 END,
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Tablolar arası 8 yabancı anahtar tanımlı',
+        CASE WHEN (SELECT COUNT(*) FROM sys.foreign_keys) = 8 THEN 1 ELSE 0 END,
         CAST((SELECT COUNT(*) FROM sys.foreign_keys) AS NVARCHAR(20));
 
-    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'4 yabancı anahtarda ON DELETE CASCADE var',
-        CASE WHEN (SELECT COUNT(*) FROM sys.foreign_keys WHERE delete_referential_action = 1) = 4 THEN 1 ELSE 0 END,
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'5 yabancı anahtarda ON DELETE CASCADE var',
+        CASE WHEN (SELECT COUNT(*) FROM sys.foreign_keys WHERE delete_referential_action = 1) = 5 THEN 1 ELSE 0 END,
         CAST((SELECT COUNT(*) FROM sys.foreign_keys WHERE delete_referential_action = 1) AS NVARCHAR(20));
 
-    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'11 CHECK kısıtı tanımlı',
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'18 CHECK kısıtı tanımlı',
         CASE WHEN (SELECT COUNT(*) FROM sys.check_constraints c
                    INNER JOIN sys.tables t ON t.object_id = c.parent_object_id
-                   WHERE t.is_ms_shipped = 0) = 11 THEN 1 ELSE 0 END,
+                   WHERE t.is_ms_shipped = 0) = 18 THEN 1 ELSE 0 END,
         CAST((SELECT COUNT(*) FROM sys.check_constraints c
               INNER JOIN sys.tables t ON t.object_id = c.parent_object_id
               WHERE t.is_ms_shipped = 0) AS NVARCHAR(20));
 
-    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'3 UNIQUE kısıtı tanımlı (telefon, plan adı, üye-ders)',
-        CASE WHEN (SELECT COUNT(*) FROM sys.key_constraints WHERE type = 'UQ') = 3 THEN 1 ELSE 0 END,
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'4 UNIQUE kısıtı tanımlı (telefon, plan adı, üye-ders, ürün adı-marka)',
+        CASE WHEN (SELECT COUNT(*) FROM sys.key_constraints WHERE type = 'UQ') = 4 THEN 1 ELSE 0 END,
         CAST((SELECT COUNT(*) FROM sys.key_constraints WHERE type = 'UQ') AS NVARCHAR(20));
 
-    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'7 raporlama view''ı mevcut',
-        CASE WHEN (SELECT COUNT(*) FROM sys.views WHERE is_ms_shipped = 0) = 7 THEN 1 ELSE 0 END,
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'9 raporlama view''ı mevcut (7 + 2 mağaza)',
+        CASE WHEN (SELECT COUNT(*) FROM sys.views WHERE is_ms_shipped = 0) = 9 THEN 1 ELSE 0 END,
         CAST((SELECT COUNT(*) FROM sys.views WHERE is_ms_shipped = 0) AS NVARCHAR(20));
 
-    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'51 stored procedure mevcut',
-        CASE WHEN (SELECT COUNT(*) FROM sys.procedures WHERE is_ms_shipped = 0) = 51 THEN 1 ELSE 0 END,
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'65 stored procedure mevcut (51 + 14 mağaza)',
+        CASE WHEN (SELECT COUNT(*) FROM sys.procedures WHERE is_ms_shipped = 0) = 65 THEN 1 ELSE 0 END,
         CAST((SELECT COUNT(*) FROM sys.procedures WHERE is_ms_shipped = 0) AS NVARCHAR(20));
 
-    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'7 tablo × 4 temel CRUD prosedürü (28 SP) mevcut',
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'9 tablo × 4 temel CRUD prosedürü (36 SP) mevcut',
         CASE WHEN (SELECT COUNT(*) FROM sys.procedures WHERE name IN (
                     N'sp_Uye_Listele',   N'sp_Uye_Ekle',   N'sp_Uye_Guncelle',   N'sp_Uye_Sil',
                     N'sp_Plan_Listele',  N'sp_Plan_Ekle',  N'sp_Plan_Guncelle',  N'sp_Plan_Sil',
@@ -98,24 +109,31 @@ BEGIN TRY
                     N'sp_Ders_Listele',  N'sp_Ders_Ekle',  N'sp_Ders_Guncelle',  N'sp_Ders_Sil',
                     N'sp_Uyelik_Listele', N'sp_Uyelik_Ekle', N'sp_Uyelik_Guncelle', N'sp_Uyelik_Sil',
                     N'sp_Odeme_Listele', N'sp_Odeme_Ekle', N'sp_Odeme_Guncelle', N'sp_Odeme_Sil',
-                    N'sp_Kayit_Listele', N'sp_Kayit_Ekle', N'sp_Kayit_Guncelle', N'sp_Kayit_Sil')) = 28
+                    N'sp_Kayit_Listele', N'sp_Kayit_Ekle', N'sp_Kayit_Guncelle', N'sp_Kayit_Sil',
+                    N'sp_Supplement_Listele', N'sp_Supplement_Ekle', N'sp_Supplement_Guncelle', N'sp_Supplement_Sil',
+                    N'sp_SupplementSatis_Listele', N'sp_SupplementSatis_Ekle', N'sp_SupplementSatis_Guncelle', N'sp_SupplementSatis_Sil')) = 36
              THEN 1 ELSE 0 END, NULL;
 
-    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'3 trigger tanımlı (2 AFTER + 1 INSTEAD OF)',
-        CASE WHEN (SELECT COUNT(*) FROM sys.triggers WHERE is_ms_shipped = 0 AND parent_class = 1) = 3
-              AND (SELECT COUNT(*) FROM sys.triggers WHERE is_ms_shipped = 0 AND is_instead_of_trigger = 1) = 1
-              AND (SELECT COUNT(*) FROM sys.triggers WHERE is_ms_shipped = 0 AND parent_class = 1 AND is_instead_of_trigger = 0) = 2
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'6 trigger tanımlı (4 AFTER + 2 INSTEAD OF)',
+        CASE WHEN (SELECT COUNT(*) FROM sys.triggers WHERE is_ms_shipped = 0 AND parent_class = 1) = 6
+              AND (SELECT COUNT(*) FROM sys.triggers WHERE is_ms_shipped = 0 AND is_instead_of_trigger = 1) = 2
+              AND (SELECT COUNT(*) FROM sys.triggers WHERE is_ms_shipped = 0 AND parent_class = 1 AND is_instead_of_trigger = 0) = 4
              THEN 1 ELSE 0 END, NULL;
+
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Mağaza trigger''ları mevcut (trg_Supplementler_Denetim, trg_Supplementler_Sil, trg_SupplementSatis_Stok)',
+        CASE WHEN (SELECT COUNT(*) FROM sys.triggers WHERE name IN
+                      (N'trg_Supplementler_Denetim', N'trg_Supplementler_Sil', N'trg_SupplementSatis_Stok')
+                    AND is_ms_shipped = 0 AND parent_class = 1) = 3 THEN 1 ELSE 0 END, NULL;
 
     INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Dersler üzerinde INSTEAD OF DELETE trigger''ı (trg_Dersler_Sil) var',
         CASE WHEN EXISTS (SELECT 1 FROM sys.triggers
                           WHERE name = N'trg_Dersler_Sil' AND is_instead_of_trigger = 1 AND parent_class = 1) THEN 1 ELSE 0 END, NULL;
 
-    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'PK dışında 9 nonclustered index mevcut',
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'PK dışında 12 nonclustered index mevcut (9 + 3 mağaza)',
         CASE WHEN (SELECT COUNT(*) FROM sys.indexes i
                    INNER JOIN sys.tables t ON t.object_id = i.object_id
                    WHERE t.is_ms_shipped = 0 AND i.type = 2
-                     AND i.is_primary_key = 0 AND i.is_unique_constraint = 0) = 9 THEN 1 ELSE 0 END,
+                     AND i.is_primary_key = 0 AND i.is_unique_constraint = 0) = 12 THEN 1 ELSE 0 END,
         CAST((SELECT COUNT(*) FROM sys.indexes i
               INNER JOIN sys.tables t ON t.object_id = i.object_id
               WHERE t.is_ms_shipped = 0 AND i.type = 2
@@ -134,8 +152,16 @@ BEGIN TRY
     INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Seed: 14 üyelik ve 19 ödeme mevcut',
         CASE WHEN (SELECT COUNT(*) FROM dbo.Uyelikler) = 14 AND (SELECT COUNT(*) FROM dbo.Odemeler) = 19 THEN 1 ELSE 0 END, NULL;
 
-    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Trigger''lar seed sırasında en az 33 denetim kaydı yazmış',
-        CASE WHEN (SELECT COUNT(*) FROM dbo.DenetimKaydi) >= 33 THEN 1 ELSE 0 END,
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Seed: 10 supplement ürünü, 14 mağaza satışı ve 202 toplam stok mevcut',
+        CASE WHEN (SELECT COUNT(*) FROM dbo.Supplementler) = 10
+              AND (SELECT COUNT(*) FROM dbo.SupplementSatislari) = 14
+              AND (SELECT SUM(Stok) FROM dbo.Supplementler) = 202
+              AND (SELECT SUM(ToplamTutar) FROM dbo.SupplementSatislari) = 15324.00
+             THEN 1 ELSE 0 END,
+        CAST((SELECT COUNT(*) FROM dbo.SupplementSatislari) AS NVARCHAR(20));
+
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Trigger''lar seed sırasında en az 57 denetim kaydı yazmış (33 + 10 ürün + 14 satış)',
+        CASE WHEN (SELECT COUNT(*) FROM dbo.DenetimKaydi) >= 57 THEN 1 ELSE 0 END,
         CAST((SELECT COUNT(*) FROM dbo.DenetimKaydi) AS NVARCHAR(20));
 
     
@@ -143,7 +169,7 @@ BEGIN TRY
     DELETE FROM @Yeni;
     INSERT INTO @Yeni EXEC dbo.sp_Uye_Ekle
         @Ad = N'Test', @Soyad = N'Üye', @Telefon = N'05990000001',
-        @Email = N'test.uye@ardfit.local', @DogumTarihi = '1995-05-05',
+        @Email = N'test.uye@fit.local', @DogumTarihi = '1995-05-05',
         @Cinsiyet = N'Kadın', @Aktif = 1;
     SET @uyeID = (SELECT TOP (1) YeniID FROM @Yeni);
 
@@ -181,15 +207,15 @@ BEGIN TRY
 
     EXEC dbo.sp_Uye_Guncelle
         @UyeID = @uyeID, @Ad = N'Test', @Soyad = N'Güncel', @Telefon = N'05990000001',
-        @Email = N'guncel@ardfit.local', @DogumTarihi = '1995-05-05', @Cinsiyet = N'Kadın', @Aktif = 1;
+        @Email = N'guncel@fit.local', @DogumTarihi = '1995-05-05', @Cinsiyet = N'Kadın', @Aktif = 1;
     INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'sp_Uye_Guncelle: soyad ve e-posta güncellenir',
-        CASE WHEN EXISTS (SELECT 1 FROM dbo.Uyeler WHERE UyeID = @uyeID AND Soyad = N'Güncel' AND Email = N'guncel@ardfit.local')
+        CASE WHEN EXISTS (SELECT 1 FROM dbo.Uyeler WHERE UyeID = @uyeID AND Soyad = N'Güncel' AND Email = N'guncel@fit.local')
              THEN 1 ELSE 0 END, NULL;
 
     BEGIN TRY
         EXEC dbo.sp_Uye_Guncelle
             @UyeID = @uyeID, @Ad = N'Test', @Soyad = N'Güncel', @Telefon = N'05001000001',
-            @Email = N'guncel@ardfit.local', @Cinsiyet = N'Kadın', @Aktif = 1;
+            @Email = N'guncel@fit.local', @Cinsiyet = N'Kadın', @Aktif = 1;
         INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Başka üyenin telefonuna güncelleme reddedilir (THROW 50003)', 0, N'Hata fırlatılmadı';
     END TRY
     BEGIN CATCH
@@ -570,6 +596,217 @@ BEGIN TRY
         CASE WHEN NOT EXISTS (SELECT 1 FROM dbo.DersKayitlari WHERE KayitID = @kayitID) THEN 1 ELSE 0 END, NULL;
 
     
+    /* ===================== MAĞAZA (SUPPLEMENT) ===================== */
+
+    DELETE FROM @Yeni;
+    INSERT INTO @Yeni EXEC dbo.sp_Supplement_Ekle
+        @Ad = N'Test Whey 1000 g', @Marka = N'TestMarka', @Kategori = N'Protein',
+        @Miktar = 1000, @Fiyat = 500.00, @Stok = 10, @Aktif = 1;
+    SET @suppID = (SELECT TOP (1) YeniID FROM @Yeni);
+
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'sp_Supplement_Ekle: yeni supplement ürünü eklenir ve ID döner',
+        CASE WHEN @suppID IS NOT NULL
+              AND EXISTS (SELECT 1 FROM dbo.Supplementler WHERE SupplementID = @suppID AND Ad = N'Test Whey 1000 g' AND Stok = 10)
+             THEN 1 ELSE 0 END, N'YeniID alınamadı';
+
+    BEGIN TRY
+        EXEC dbo.sp_Supplement_Ekle @Ad = N'Test Whey 1000 g', @Marka = N'TestMarka', @Kategori = N'Protein', @Miktar = 1000, @Fiyat = 600.00, @Stok = 5;
+        INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Aynı ad ve markayla ikinci ürün eklenemez (THROW 50102)', 0, N'Hata fırlatılmadı';
+    END TRY
+    BEGIN CATCH
+        INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Aynı ad ve markayla ikinci ürün eklenemez (THROW 50102)',
+            CASE WHEN ERROR_NUMBER() = 50102 THEN 1 ELSE 0 END,
+            CAST(ERROR_NUMBER() AS NVARCHAR(10)) + N' ' + ERROR_MESSAGE();
+    END CATCH
+
+    BEGIN TRY
+        EXEC dbo.sp_Supplement_Ekle @Ad = N'   ', @Marka = N'TestMarka', @Kategori = N'Protein', @Miktar = 500, @Fiyat = 100.00, @Stok = 1;
+        INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Boş ürün adıyla supplement eklenemez (THROW 50101)', 0, N'Hata fırlatılmadı';
+    END TRY
+    BEGIN CATCH
+        INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Boş ürün adıyla supplement eklenemez (THROW 50101)',
+            CASE WHEN ERROR_NUMBER() = 50101 THEN 1 ELSE 0 END,
+            CAST(ERROR_NUMBER() AS NVARCHAR(10)) + N' ' + ERROR_MESSAGE();
+    END CATCH
+
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'trg_Supplementler_Denetim: yeni ürün INSERT olarak loglanır',
+        CASE WHEN EXISTS (SELECT 1 FROM dbo.DenetimKaydi
+                          WHERE TabloAdi = N'Supplementler' AND Islem = N'INSERT' AND KayitID = @suppID
+                            AND Aciklama LIKE N'%Test Whey 1000 g%') THEN 1 ELSE 0 END, NULL;
+
+    EXEC dbo.sp_Supplement_Guncelle
+        @SupplementID = @suppID, @Ad = N'Test Whey 1000 g', @Marka = N'TestMarka', @Kategori = N'Protein',
+        @Miktar = 1000, @Fiyat = 550.00, @Stok = 12, @Aktif = 1;
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'sp_Supplement_Guncelle: fiyat ve stok güncellenir, UPDATE logu yazılır',
+        CASE WHEN EXISTS (SELECT 1 FROM dbo.Supplementler WHERE SupplementID = @suppID AND Fiyat = 550.00 AND Stok = 12)
+              AND EXISTS (SELECT 1 FROM dbo.DenetimKaydi
+                          WHERE TabloAdi = N'Supplementler' AND Islem = N'UPDATE' AND KayitID = @suppID
+                            AND Aciklama LIKE N'%550%')
+             THEN 1 ELSE 0 END, NULL;
+
+    INSERT INTO @SuppL EXEC dbo.sp_Supplement_Listele @Arama = N'TestMarka';
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'sp_Supplement_Listele: markayla arama ürünü ve stok durumunu döner',
+        CASE WHEN (SELECT COUNT(*) FROM @SuppL) = 1
+              AND EXISTS (SELECT 1 FROM @SuppL WHERE SupplementID = @suppID AND StokDurumu = N'Stokta' AND Stok = 12)
+             THEN 1 ELSE 0 END, NULL;
+
+    DELETE FROM @Yeni;
+    INSERT INTO @Yeni EXEC dbo.sp_SupplementSatis_Ekle @UyeID = @uyeID, @SupplementID = @suppID, @Adet = 3;
+    SET @suppSatisID = (SELECT TOP (1) YeniID FROM @Yeni);
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'sp_SupplementSatis_Ekle: satış eklenir, birim fiyat üründen alınır, toplam = adet × fiyat',
+        CASE WHEN @suppSatisID IS NOT NULL
+              AND EXISTS (SELECT 1 FROM dbo.SupplementSatislari
+                          WHERE SatisID = @suppSatisID AND BirimFiyat = 550.00 AND ToplamTutar = 1650.00 AND Adet = 3)
+             THEN 1 ELSE 0 END, NULL;
+
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'trg_SupplementSatis_Stok: satış stoğu düşer (12 → 9) ve satış loglanır',
+        CASE WHEN (SELECT Stok FROM dbo.Supplementler WHERE SupplementID = @suppID) = 9
+              AND EXISTS (SELECT 1 FROM dbo.DenetimKaydi
+                          WHERE TabloAdi = N'SupplementSatislari' AND Islem = N'INSERT' AND KayitID = @suppSatisID
+                            AND Aciklama LIKE N'%3 adet%1650%')
+             THEN 1 ELSE 0 END,
+        CAST((SELECT Stok FROM dbo.Supplementler WHERE SupplementID = @suppID) AS NVARCHAR(10));
+
+    BEGIN TRY
+        EXEC dbo.sp_SupplementSatis_Ekle @UyeID = @uyeID, @SupplementID = @suppID, @Adet = 10;
+        INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Stoktan fazla satış reddedilir (THROW 50123)', 0, N'Hata fırlatılmadı';
+    END TRY
+    BEGIN CATCH
+        INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Stoktan fazla satış reddedilir (THROW 50123)',
+            CASE WHEN ERROR_NUMBER() = 50123 THEN 1 ELSE 0 END,
+            CAST(ERROR_NUMBER() AS NVARCHAR(10)) + N' ' + ERROR_MESSAGE();
+    END CATCH
+
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Başarısız satış stoğu değiştirmez (9 stok kalır)',
+        CASE WHEN (SELECT Stok FROM dbo.Supplementler WHERE SupplementID = @suppID) = 9
+              AND (SELECT COUNT(*) FROM dbo.SupplementSatislari WHERE SupplementID = @suppID) = 1
+             THEN 1 ELSE 0 END, NULL;
+
+    BEGIN TRY
+        EXEC dbo.sp_SupplementSatis_Ekle @UyeID = @uyeID, @SupplementID = @suppID, @Adet = 0;
+        INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Sıfır adetli satış reddedilir (THROW 50122)', 0, N'Hata fırlatılmadı';
+    END TRY
+    BEGIN CATCH
+        INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Sıfır adetli satış reddedilir (THROW 50122)',
+            CASE WHEN ERROR_NUMBER() = 50122 THEN 1 ELSE 0 END,
+            CAST(ERROR_NUMBER() AS NVARCHAR(10)) + N' ' + ERROR_MESSAGE();
+    END CATCH
+
+    BEGIN TRY
+        EXEC dbo.sp_SupplementSatis_Ekle @UyeID = 999999, @SupplementID = @suppID, @Adet = 1;
+        INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Olmayan üyeye mağaza satışı yapılamaz (THROW 50120)', 0, N'Hata fırlatılmadı';
+    END TRY
+    BEGIN CATCH
+        INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Olmayan üyeye mağaza satışı yapılamaz (THROW 50120)',
+            CASE WHEN ERROR_NUMBER() = 50120 THEN 1 ELSE 0 END,
+            CAST(ERROR_NUMBER() AS NVARCHAR(10)) + N' ' + ERROR_MESSAGE();
+    END CATCH
+
+    DELETE FROM @Yeni;
+    INSERT INTO @Yeni EXEC dbo.sp_Supplement_Ekle
+        @Ad = N'Pasif Ürün', @Marka = N'TestMarka', @Kategori = N'Vitamin', @Miktar = 60, @Fiyat = 100.00, @Stok = 5, @Aktif = 0;
+    SET @suppID2 = (SELECT TOP (1) YeniID FROM @Yeni);
+
+    BEGIN TRY
+        EXEC dbo.sp_SupplementSatis_Ekle @UyeID = @uyeID, @SupplementID = @suppID2, @Adet = 1;
+        INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Pasif ürünün satışı yapılamaz (THROW 50121)', 0, N'Hata fırlatılmadı';
+    END TRY
+    BEGIN CATCH
+        INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Pasif ürünün satışı yapılamaz (THROW 50121)',
+            CASE WHEN ERROR_NUMBER() = 50121 THEN 1 ELSE 0 END,
+            CAST(ERROR_NUMBER() AS NVARCHAR(10)) + N' ' + ERROR_MESSAGE();
+    END CATCH
+
+    INSERT INTO @SSatisL EXEC dbo.sp_SupplementSatis_Listele @Arama = N'TestMarka';
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'sp_SupplementSatis_Listele: üye adı, ürün adı ve tutarla listeler',
+        CASE WHEN (SELECT COUNT(*) FROM @SSatisL) = 1
+              AND EXISTS (SELECT 1 FROM @SSatisL
+                          WHERE SatisID = @suppSatisID AND UyeAdSoyad = N'Test Güncel' AND Adet = 3
+                            AND ToplamTutar = 1650.00 AND SupplementAd LIKE N'Test Whey 1000 g%')
+             THEN 1 ELSE 0 END, NULL;
+
+    EXEC dbo.sp_SupplementSatis_Guncelle @SatisID = @suppSatisID, @UyeID = @uyeID, @SupplementID = @suppID, @Adet = 5;
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'sp_SupplementSatis_Guncelle: adet 3 → 5, tutar 2750, stok 9 → 7 olur',
+        CASE WHEN EXISTS (SELECT 1 FROM dbo.SupplementSatislari WHERE SatisID = @suppSatisID AND Adet = 5 AND ToplamTutar = 2750.00)
+              AND (SELECT Stok FROM dbo.Supplementler WHERE SupplementID = @suppID) = 7
+             THEN 1 ELSE 0 END, NULL;
+
+    EXEC dbo.sp_SupplementSatis_Sil @SatisID = @suppSatisID;
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'sp_SupplementSatis_Sil: satış silinir, stok geri eklenir (7 → 12) ve DELETE logu yazılır',
+        CASE WHEN NOT EXISTS (SELECT 1 FROM dbo.SupplementSatislari WHERE SatisID = @suppSatisID)
+              AND (SELECT Stok FROM dbo.Supplementler WHERE SupplementID = @suppID) = 12
+              AND EXISTS (SELECT 1 FROM dbo.DenetimKaydi
+                          WHERE TabloAdi = N'SupplementSatislari' AND Islem = N'DELETE' AND KayitID = @suppSatisID)
+             THEN 1 ELSE 0 END, NULL;
+
+    DELETE FROM @Yeni;
+    INSERT INTO @Yeni EXEC dbo.sp_Supplement_Ekle
+        @Ad = N'Satışlı Ürün', @Marka = N'TestMarka', @Kategori = N'Kreatin', @Miktar = 300, @Fiyat = 200.00, @Stok = 5, @Aktif = 1;
+    SET @suppID3 = (SELECT TOP (1) YeniID FROM @Yeni);
+    DELETE FROM @Yeni;
+    INSERT INTO @Yeni EXEC dbo.sp_SupplementSatis_Ekle @UyeID = @uyeID, @SupplementID = @suppID3, @Adet = 2;
+    SET @suppSatisID2 = (SELECT TOP (1) YeniID FROM @Yeni);
+
+    EXEC dbo.sp_Supplement_Sil @SupplementID = @suppID3;
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'trg_Supplementler_Sil: satışı olan ürün silinmez, pasife alınır (INSTEAD OF DELETE)',
+        CASE WHEN EXISTS (SELECT 1 FROM dbo.Supplementler WHERE SupplementID = @suppID3 AND Aktif = 0)
+              AND EXISTS (SELECT 1 FROM dbo.SupplementSatislari WHERE SatisID = @suppSatisID2)
+              AND EXISTS (SELECT 1 FROM dbo.DenetimKaydi
+                          WHERE TabloAdi = N'Supplementler' AND Islem = N'SOFT DELETE' AND KayitID = @suppID3)
+             THEN 1 ELSE 0 END, NULL;
+
+    EXEC dbo.sp_Supplement_Sil @SupplementID = @suppID2;
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'sp_Supplement_Sil: satışı olmayan ürün fiziksel silinir ve DELETE logu yazılır',
+        CASE WHEN NOT EXISTS (SELECT 1 FROM dbo.Supplementler WHERE SupplementID = @suppID2)
+              AND EXISTS (SELECT 1 FROM dbo.DenetimKaydi
+                          WHERE TabloAdi = N'Supplementler' AND Islem = N'DELETE' AND KayitID = @suppID2)
+             THEN 1 ELSE 0 END, NULL;
+
+    INSERT INTO @M1 EXEC dbo.sp_Rapor_MagazaSatisOzet;
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'sp_Rapor_MagazaSatisOzet: view''dan aylık mağaza geliri döner, satış toplamıyla tutarlı',
+        CASE WHEN (SELECT COUNT(*) FROM @M1) > 0
+              AND (SELECT SUM(ToplamGelir) FROM @M1) = (SELECT SUM(ToplamTutar) FROM dbo.SupplementSatislari)
+             THEN 1 ELSE 0 END, NULL;
+
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'vw_MagazaSatisOzet: son 12 ayın toplam geliri mağaza satışlarıyla birebir aynı',
+        CASE WHEN (SELECT SUM(ToplamGelir) FROM dbo.vw_MagazaSatisOzet) = (SELECT SUM(ToplamTutar) FROM dbo.SupplementSatislari)
+             THEN 1 ELSE 0 END, NULL;
+
+    INSERT INTO @M2 EXEC dbo.sp_Rapor_EnCokSatanSupplementler @Top = 100;
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'sp_Rapor_EnCokSatanSupplementler: tüm ürünler için satış adedi ve gelir döner, en çok satan başta',
+        CASE WHEN (SELECT COUNT(*) FROM @M2) = (SELECT COUNT(*) FROM dbo.Supplementler)
+              AND (SELECT SUM(SatilanAdet) FROM @M2) = (SELECT SUM(Adet) FROM dbo.SupplementSatislari)
+              AND (SELECT SUM(ToplamGelir) FROM @M2) = (SELECT SUM(ToplamTutar) FROM dbo.SupplementSatislari)
+              AND (SELECT TOP (1) SatilanAdet FROM @M2 ORDER BY SatilanAdet DESC, ToplamGelir DESC, Urun) = (SELECT MAX(SatilanAdet) FROM @M2)
+             THEN 1 ELSE 0 END, NULL;
+
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'vw_EnCokSatanSupplementler: toplam satılan adet ve gelir satış tablosuyla aynı',
+        CASE WHEN (SELECT SUM(SatilanAdet) FROM dbo.vw_EnCokSatanSupplementler) = (SELECT SUM(Adet) FROM dbo.SupplementSatislari)
+              AND (SELECT SUM(ToplamGelir) FROM dbo.vw_EnCokSatanSupplementler) = (SELECT SUM(ToplamTutar) FROM dbo.SupplementSatislari)
+             THEN 1 ELSE 0 END, NULL;
+
+    INSERT INTO @M3 EXEC dbo.sp_Magaza_Ozet;
+    DECLARE @mAyBas DATE = DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1);
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'sp_Magaza_Ozet: aktif ürün, bu ayki satış/gelir, kritik stok ve toplam stok doğru hesaplanır',
+        CASE WHEN EXISTS (SELECT 1 FROM @M3
+                          WHERE AktifUrun = (SELECT COUNT(*) FROM dbo.Supplementler WHERE Aktif = 1)
+                            AND BuAySatis = (SELECT COUNT(*) FROM dbo.SupplementSatislari WHERE SatisTarihi >= @mAyBas)
+                            AND BuAyGelir = (SELECT ISNULL(SUM(ToplamTutar), 0) FROM dbo.SupplementSatislari WHERE SatisTarihi >= @mAyBas)
+                            AND KritikStok = (SELECT COUNT(*) FROM dbo.Supplementler WHERE Aktif = 1 AND Stok <= 5)
+                            AND ToplamStok = (SELECT ISNULL(SUM(Stok), 0) FROM dbo.Supplementler WHERE Aktif = 1))
+             THEN 1 ELSE 0 END, NULL;
+
+    BEGIN TRY
+        INSERT INTO dbo.Supplementler (Ad, Marka, Kategori, Miktar, Fiyat, Stok) VALUES (N'Geçersiz Kategori', N'X', N'Bilinmeyen', 100, 10, 1);
+        INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'CHECK kısıtı geçersiz supplement kategorisini reddeder', 0, N'Hata fırlatılmadı';
+    END TRY
+    BEGIN CATCH
+        INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'CHECK kısıtı geçersiz supplement kategorisini reddeder',
+            CASE WHEN ERROR_NUMBER() = 547 THEN 1 ELSE 0 END,
+            CAST(ERROR_NUMBER() AS NVARCHAR(10)) + N' ' + ERROR_MESSAGE();
+    END CATCH
+
+    
 
     INSERT INTO @R7 EXEC dbo.sp_Rapor_AylikGelir;
     INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'sp_Rapor_AylikGelir: view''dan aylık gelir döner, toplam ödemelerle tutarlı',
@@ -661,18 +898,30 @@ BEGIN TRY
     SET @odemeID2 = (SELECT TOP (1) YeniID FROM @Yeni);
     DELETE FROM @Yeni;
     INSERT INTO @Yeni EXEC dbo.sp_Kayit_Ekle @UyeID = @uyeID3, @DersID = @dersIDAlt;
+    DELETE FROM @Yeni;
+    INSERT INTO @Yeni EXEC dbo.sp_Supplement_Ekle
+        @Ad = N'Zincir Ürün', @Marka = N'TestMarka', @Kategori = N'Amino Asit', @Miktar = 250, @Fiyat = 300.00, @Stok = 8, @Aktif = 1;
+    SET @suppID4 = (SELECT TOP (1) YeniID FROM @Yeni);
+    DELETE FROM @Yeni;
+    INSERT INTO @Yeni EXEC dbo.sp_SupplementSatis_Ekle @UyeID = @uyeID3, @SupplementID = @suppID4, @Adet = 2;
     SET @denetimOnce = (SELECT COUNT(*) FROM dbo.DenetimKaydi);
 
     EXEC dbo.sp_Uye_Sil @UyeID = @uyeID3;
     SET @denetimSonra = (SELECT COUNT(*) FROM dbo.DenetimKaydi);
 
-    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'sp_Uye_Sil: üyeye bağlı üyelik, ödeme ve ders kayıtları cascade silinir',
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'sp_Uye_Sil: üyeye bağlı üyelik, ödeme, ders kaydı ve mağaza satışı cascade silinir',
         CASE WHEN NOT EXISTS (SELECT 1 FROM dbo.Uyeler WHERE UyeID = @uyeID3)
               AND NOT EXISTS (SELECT 1 FROM dbo.Uyelikler WHERE UyeID = @uyeID3 OR UyelikID = @uyelikC)
               AND NOT EXISTS (SELECT 1 FROM dbo.Odemeler WHERE OdemeID = @odemeID2)
               AND NOT EXISTS (SELECT 1 FROM dbo.DersKayitlari WHERE UyeID = @uyeID3)
+              AND NOT EXISTS (SELECT 1 FROM dbo.SupplementSatislari WHERE UyeID = @uyeID3)
               AND EXISTS (SELECT 1 FROM dbo.Dersler WHERE DersID = @dersIDAlt)
              THEN 1 ELSE 0 END, NULL;
+
+    INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Üye silinince mağaza satışı da silinir ve ürün stoğu geri gelir (6 → 8)',
+        CASE WHEN (SELECT Stok FROM dbo.Supplementler WHERE SupplementID = @suppID4) = 8
+             THEN 1 ELSE 0 END,
+        CAST((SELECT Stok FROM dbo.Supplementler WHERE SupplementID = @suppID4) AS NVARCHAR(10));
 
     INSERT INTO @Sonuc (Ad, Basarili, Detay) SELECT N'Üye silme işlemi denetim kaydına yazılır (trigger)',
         CASE WHEN @denetimSonra > @denetimOnce

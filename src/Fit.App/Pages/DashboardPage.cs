@@ -1,7 +1,7 @@
 using System.Data;
 using System.Globalization;
 
-namespace ArdFit;
+namespace Fit;
 
 
 public sealed class DashboardPage : UserControl, IRefreshable
@@ -12,6 +12,7 @@ public sealed class DashboardPage : UserControl, IRefreshable
     private readonly StatCard _cardAktif = new("Aktif Üyelik", Theme.Green);
     private readonly StatCard _cardGelir = new("Bu Ay Gelir", Theme.Blue);
     private readonly StatCard _cardYaklasan = new("Yaklaşan Bitiş", Theme.Amber);
+    private readonly StatCard _cardMagaza = new("Mağaza Geliri", Theme.Purple);
 
     private readonly RevenueChart _chart = new() { Dock = DockStyle.Fill };
     private readonly Label _lblChartTotal = Ui.Label("", 9.5f, Theme.Accent, FontStyle.Bold);
@@ -36,16 +37,17 @@ public sealed class DashboardPage : UserControl, IRefreshable
         
         var stats = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1,
+            Dock = DockStyle.Fill, ColumnCount = 5, RowCount = 1,
             BackColor = Theme.Bg, Margin = new Padding(0)
         };
-        for (int i = 0; i < 4; i++) stats.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
+        for (int i = 0; i < 5; i++) stats.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20));
         stats.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        _cardYaklasan.Margin = new Padding(0);
+        _cardMagaza.Margin = new Padding(0);
         stats.Controls.Add(_cardUye, 0, 0);
         stats.Controls.Add(_cardAktif, 1, 0);
         stats.Controls.Add(_cardGelir, 2, 0);
         stats.Controls.Add(_cardYaklasan, 3, 0);
+        stats.Controls.Add(_cardMagaza, 4, 0);
         root.Controls.Add(stats, 0, 0);
 
         
@@ -199,6 +201,15 @@ public sealed class DashboardPage : UserControl, IRefreshable
                 "Bu ay tahsil edilen");
             _cardYaklasan.SetValue(Convert.ToInt32(r["YaklasanBitis"]).ToString("N0", Tr),
                 "Önümüzdeki 15 gün");
+        }
+
+        
+        var store = Db.Query("sp_Magaza_Ozet");
+        if (store.Rows.Count > 0)
+        {
+            var s = store.Rows[0];
+            _cardMagaza.SetValue(Convert.ToDecimal(s["BuAyGelir"]).ToString("N0", Tr) + " ₺",
+                $"{s["BuAySatis"]} satış · {s["AktifUrun"]} ürün");
         }
 
         

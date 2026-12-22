@@ -1,5 +1,5 @@
 
-USE ArdFitDB;
+USE FitDB;
 GO
 SET NOCOUNT ON;
 GO
@@ -165,6 +165,52 @@ BEGIN
         Kullanici NVARCHAR(100)     NOT NULL CONSTRAINT DF_Denetim_Kullanici DEFAULT SUSER_SNAME(),
         Tarih     DATETIME2(0)      NOT NULL CONSTRAINT DF_Denetim_Tarih DEFAULT SYSDATETIME(),
         CONSTRAINT PK_DenetimKaydi PRIMARY KEY CLUSTERED (DenetimID)
+    );
+END
+GO
+
+IF OBJECT_ID(N'dbo.Supplementler', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Supplementler
+    (
+        SupplementID INT IDENTITY(1,1) NOT NULL,
+        Ad           NVARCHAR(80)      NOT NULL,
+        Marka        NVARCHAR(50)      NOT NULL,
+        Kategori     NVARCHAR(30)      NOT NULL,
+        Miktar       INT               NOT NULL,
+        Fiyat        DECIMAL(10,2)     NOT NULL,
+        Stok         INT               NOT NULL CONSTRAINT DF_Supplementler_Stok DEFAULT 0,
+        Aktif        BIT               NOT NULL CONSTRAINT DF_Supplementler_Aktif DEFAULT 1,
+        CONSTRAINT PK_Supplementler PRIMARY KEY CLUSTERED (SupplementID),
+        CONSTRAINT UQ_Supplementler_AdMarka UNIQUE (Ad, Marka),
+        CONSTRAINT CK_Supplementler_Kategori CHECK (Kategori IN
+            (N'Protein', N'Kreatin', N'Amino Asit', N'Vitamin', N'Pre-Workout', N'Yağ Yakıcı', N'Enerji Barı')),
+        CONSTRAINT CK_Supplementler_Miktar CHECK (Miktar BETWEEN 10 AND 10000),
+        CONSTRAINT CK_Supplementler_Fiyat CHECK (Fiyat > 0),
+        CONSTRAINT CK_Supplementler_Stok CHECK (Stok >= 0)
+    );
+END
+GO
+
+IF OBJECT_ID(N'dbo.SupplementSatislari', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.SupplementSatislari
+    (
+        SatisID      INT IDENTITY(1,1) NOT NULL,
+        SupplementID INT               NOT NULL,
+        UyeID        INT               NOT NULL,
+        Adet         INT               NOT NULL,
+        BirimFiyat   DECIMAL(10,2)     NOT NULL,
+        ToplamTutar  DECIMAL(10,2)     NOT NULL,
+        SatisTarihi  DATETIME2(0)      NOT NULL CONSTRAINT DF_SupplementSatis_Tarih DEFAULT SYSDATETIME(),
+        CONSTRAINT PK_SupplementSatislari PRIMARY KEY CLUSTERED (SatisID),
+        CONSTRAINT FK_SupplementSatis_Supplementler FOREIGN KEY (SupplementID)
+            REFERENCES dbo.Supplementler (SupplementID),
+        CONSTRAINT FK_SupplementSatis_Uyeler FOREIGN KEY (UyeID)
+            REFERENCES dbo.Uyeler (UyeID) ON DELETE CASCADE,
+        CONSTRAINT CK_SupplementSatis_Adet CHECK (Adet BETWEEN 1 AND 100),
+        CONSTRAINT CK_SupplementSatis_BirimFiyat CHECK (BirimFiyat > 0),
+        CONSTRAINT CK_SupplementSatis_Toplam CHECK (ToplamTutar > 0)
     );
 END
 GO

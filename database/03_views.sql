@@ -1,5 +1,5 @@
 
-USE ArdFitDB;
+USE FitDB;
 GO
 SET NOCOUNT ON;
 GO
@@ -115,6 +115,32 @@ FROM dbo.Egitmenler e
 LEFT JOIN dbo.Dersler d ON d.EgitmenID = e.EgitmenID
 LEFT JOIN dbo.DersKayitlari k ON k.DersID = d.DersID
 GROUP BY e.EgitmenID, e.Ad, e.Soyad, e.Uzmanlik;
+GO
+
+CREATE OR ALTER VIEW dbo.vw_MagazaSatisOzet
+AS
+SELECT  YEAR(x.SatisTarihi)  AS Yil,
+        MONTH(x.SatisTarihi) AS Ay,
+        COUNT(*)             AS SatisSayisi,
+        SUM(x.ToplamTutar)   AS ToplamGelir
+FROM dbo.SupplementSatislari x
+WHERE x.SatisTarihi >= DATEADD(MONTH, -11, DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1))
+GROUP BY YEAR(x.SatisTarihi), MONTH(x.SatisTarihi);
+GO
+
+
+CREATE OR ALTER VIEW dbo.vw_EnCokSatanSupplementler
+AS
+SELECT  s.SupplementID,
+        s.Ad + N' · ' + s.Marka AS Urun,
+        s.Kategori,
+        COUNT(x.SatisID)        AS SatisSayisi,
+        ISNULL(SUM(x.Adet), 0)  AS SatilanAdet,
+        ISNULL(SUM(x.ToplamTutar), 0) AS ToplamGelir,
+        s.Stok
+FROM dbo.Supplementler s
+LEFT JOIN dbo.SupplementSatislari x ON x.SupplementID = s.SupplementID
+GROUP BY s.SupplementID, s.Ad, s.Marka, s.Kategori, s.Stok;
 GO
 
 PRINT N'View''lar hazır.';

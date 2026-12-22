@@ -1,5 +1,5 @@
 
-USE ArdFitDB;
+USE FitDB;
 GO
 SET NOCOUNT ON;
 GO
@@ -90,6 +90,106 @@ BEGIN
             N'Ders silindi: ' + del.DersAdi
     FROM deleted del
     WHERE NOT EXISTS (SELECT 1 FROM dbo.DersKayitlari k WHERE k.DersID = del.DersID);
+END
+GO
+
+CREATE OR ALTER TRIGGER dbo.trg_Supplementler_Denetim
+ON dbo.Supplementler
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.DenetimKaydi (TabloAdi, Islem, KayitID, Aciklama)
+    SELECT  N'Supplementler',
+            CASE WHEN d.SupplementID IS NULL THEN N'INSERT' ELSE N'UPDATE' END,
+            i.SupplementID,
+            CONCAT(N'Ürün: ', i.Ad, N' / ', i.Marka, N' / Fiyat: ',
+                   CONVERT(NVARCHAR(30), i.Fiyat), N' ₺ / Stok: ', i.Stok)
+    FROM inserted i
+    LEFT JOIN deleted d ON d.SupplementID = i.SupplementID
+    -- Yalnızca stok değişimi (satış trigger'ının stok düşüşü) ürün güncellemesi olarak loglanmaz
+    WHERE d.SupplementID IS NULL
+       OR i.Ad <> d.Ad OR i.Marka <> d.Marka OR i.Kategori <> d.Kategori
+       OR i.Miktar <> d.Miktar OR i.Fiyat <> d.Fiyat OR i.Aktif <> d.Aktif;
+END
+GO
+
+
+CREATE OR ALTER TRIGGER dbo.trg_Supplementler_Sil
+ON dbo.Supplementler
+INSTEAD OF DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    
+    UPDATE s
+       SET s.Aktif = 0
+    FROM dbo.Supplementler s
+    INNER JOIN deleted del ON del.SupplementID = s.SupplementID
+    WHERE EXISTS (SELECT 1 FROM dbo.SupplementSatislari x WHERE x.SupplementID = del.SupplementID);
+
+    INSERT INTO dbo.DenetimKaydi (TabloAdi, Islem, KayitID, Aciklama)
+    SELECT  N'Supplementler', N'SOFT DELETE', del.SupplementID,
+            N'Satışı olduğu için pasife alındı: ' + del.Ad + N' · ' + del.Marka
+    FROM deleted del
+    WHERE EXISTS (SELECT 1 FROM dbo.SupplementSatislari x WHERE x.SupplementID = del.SupplementID);
+
+    
+    DELETE s
+    FROM dbo.Supplementler s
+    INNER JOIN deleted del ON del.SupplementID = s.SupplementID
+    WHERE NOT EXISTS (SELECT 1 FROM dbo.SupplementSatislari x WHERE x.SupplementID = del.SupplementID);
+
+    INSERT INTO dbo.DenetimKaydi (TabloAdi, Islem, KayitID, Aciklama)
+    SELECT  N'Supplementler', N'DELETE', del.SupplementID,
+            N'Ürün silindi: ' + del.Ad + N' · ' + del.Marka
+    FROM deleted del
+    WHERE NOT EXISTS (SELECT 1 FROM dbo.SupplementSatislari x WHERE x.SupplementID = del.SupplementID);
+END
+GO
+
+
+CREATE OR ALTER TRIGGER dbo.trg_SupplementSatis_Stok
+ON dbo.SupplementSatislari
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Çok satırlı ekleme/güncellemede aynı ürün için adetler önce toplanır
+    UPDATE s
+       SET s.Stok = s.Stok + d.Toplam
+    FROM dbo.Supplementler s
+    INNER JOIN (SELECT SupplementID, SUM(Adet) AS Toplam FROM deleted GROUP BY SupplementID) d
+        ON d.SupplementID = s.SupplementID;
+
+    UPDATE s
+       SET s.Stok = s.Stok - i.Toplam
+    FROM dbo.Supplementler s
+    INNER JOIN (SELECT SupplementID, SUM(Adet) AS Toplam FROM inserted GROUP BY SupplementID) i
+        ON i.SupplementID = s.SupplementID;
+
+    
+    IF EXISTS (SELECT 1 FROM dbo.Supplementler s
+               INNER JOIN inserted i ON i.SupplementID = s.SupplementID
+               WHERE s.Stok < 0)
+        THROW 50130, N'Stok yetersiz: satış adedi mevcut stoktan fazla olamaz.', 1;
+
+    
+    INSERT INTO dbo.DenetimKaydi (TabloAdi, Islem, KayitID, Aciklama)
+    SELECT  N'SupplementSatislari',
+            CASE WHEN d.SatisID IS NULL THEN N'INSERT'
+                 WHEN i.SatisID IS NULL THEN N'DELETE'
+                 ELSE N'UPDATE' END,
+            COALESCE(i.SatisID, d.SatisID),
+            CONCAT(N'Mağaza satışı: ', COALESCE(i.Adet, d.Adet), N' adet × ',
+                   CONVERT(NVARCHAR(30), COALESCE(i.BirimFiyat, d.BirimFiyat)), N' ₺ = ',
+                   CONVERT(NVARCHAR(30), COALESCE(i.ToplamTutar, d.ToplamTutar)),
+                   N' ₺ / Üye No: ', COALESCE(i.UyeID, d.UyeID))
+    FROM inserted i
+    FULL OUTER JOIN deleted d ON d.SatisID = i.SatisID;
 END
 GO
 

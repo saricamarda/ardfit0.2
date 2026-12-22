@@ -1,5 +1,5 @@
 
-USE ArdFitDB;
+USE FitDB;
 GO
 SET NOCOUNT ON;
 GO
@@ -851,6 +851,261 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT 1 AS Durum, DB_NAME() AS Veritabani, SUSER_SNAME() AS Kullanici;
+END
+GO
+
+/* =====================================================================
+   MAĞAZA (SUPPLEMENT) — ürün yönetimi, satış ve rapor komutları
+   ===================================================================== */
+
+CREATE OR ALTER PROCEDURE dbo.sp_Supplement_Ekle
+    @Ad       NVARCHAR(80),
+    @Marka    NVARCHAR(50),
+    @Kategori NVARCHAR(30),
+    @Miktar   INT,
+    @Fiyat    DECIMAL(10,2),
+    @Stok     INT = 0,
+    @Aktif    BIT = 1
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF LTRIM(RTRIM(ISNULL(@Ad, N''))) = N'' OR LTRIM(RTRIM(ISNULL(@Marka, N''))) = N''
+        THROW 50101, N'Ürün adı ve marka zorunludur.', 1;
+    IF LTRIM(RTRIM(ISNULL(@Kategori, N''))) = N''
+        THROW 50103, N'Kategori seçilmelidir.', 1;
+    IF EXISTS (SELECT 1 FROM dbo.Supplementler WHERE Ad = @Ad AND Marka = @Marka)
+        THROW 50102, N'Bu adda ve markada bir ürün zaten kayıtlı.', 1;
+
+    INSERT INTO dbo.Supplementler (Ad, Marka, Kategori, Miktar, Fiyat, Stok, Aktif)
+    VALUES (@Ad, @Marka, @Kategori, @Miktar, @Fiyat, @Stok, @Aktif);
+
+    SELECT SCOPE_IDENTITY() AS YeniID;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_Supplement_Listele
+    @Arama NVARCHAR(100) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT  SupplementID, Ad, Marka, Kategori, Miktar, Fiyat, Stok, Aktif,
+            CASE WHEN Aktif = 0 THEN N'Pasif'
+                 WHEN Stok = 0 THEN N'Tükendi'
+                 WHEN Stok <= 5 THEN N'Kritik'
+                 ELSE N'Stokta' END AS StokDurumu
+    FROM dbo.Supplementler
+    WHERE ISNULL(@Arama, N'') = N''
+       OR Ad LIKE N'%' + @Arama + N'%'
+       OR Marka LIKE N'%' + @Arama + N'%'
+       OR Kategori LIKE N'%' + @Arama + N'%'
+    ORDER BY Kategori, Ad, Marka;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_Supplement_Getir
+    @SupplementID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT * FROM dbo.Supplementler WHERE SupplementID = @SupplementID;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_Supplement_Guncelle
+    @SupplementID INT,
+    @Ad           NVARCHAR(80),
+    @Marka        NVARCHAR(50),
+    @Kategori     NVARCHAR(30),
+    @Miktar       INT,
+    @Fiyat        DECIMAL(10,2),
+    @Stok         INT = 0,
+    @Aktif        BIT = 1
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT EXISTS (SELECT 1 FROM dbo.Supplementler WHERE SupplementID = @SupplementID)
+        THROW 50104, N'Güncellenecek ürün bulunamadı.', 1;
+    IF LTRIM(RTRIM(ISNULL(@Ad, N''))) = N'' OR LTRIM(RTRIM(ISNULL(@Marka, N''))) = N''
+        THROW 50101, N'Ürün adı ve marka zorunludur.', 1;
+    IF EXISTS (SELECT 1 FROM dbo.Supplementler WHERE Ad = @Ad AND Marka = @Marka AND SupplementID <> @SupplementID)
+        THROW 50102, N'Bu adda ve markada başka bir ürün var.', 1;
+
+    UPDATE dbo.Supplementler
+       SET Ad = @Ad, Marka = @Marka, Kategori = @Kategori, Miktar = @Miktar,
+           Fiyat = @Fiyat, Stok = @Stok, Aktif = @Aktif
+     WHERE SupplementID = @SupplementID;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_Supplement_Sil
+    @SupplementID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT EXISTS (SELECT 1 FROM dbo.Supplementler WHERE SupplementID = @SupplementID)
+        THROW 50104, N'Silinecek ürün bulunamadı.', 1;
+
+    DELETE FROM dbo.Supplementler WHERE SupplementID = @SupplementID;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_Supplement_Kombo
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT SupplementID,
+           Ad + N' · ' + Marka + N' · ' + CONVERT(NVARCHAR(20), CAST(Fiyat AS DECIMAL(10,0))) + N' ₺' +
+           CASE WHEN Aktif = 0 THEN N' (Pasif)'
+                WHEN Stok = 0 THEN N' (Tükendi)'
+                ELSE N' (Stok: ' + CONVERT(NVARCHAR(10), Stok) + N')' END AS Etiket
+    FROM dbo.Supplementler
+    ORDER BY Ad, Marka;
+END
+GO
+
+
+CREATE OR ALTER PROCEDURE dbo.sp_SupplementSatis_Ekle
+    @UyeID        INT,
+    @SupplementID INT,
+    @Adet         INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT EXISTS (SELECT 1 FROM dbo.Uyeler WHERE UyeID = @UyeID)
+        THROW 50120, N'Seçilen üye bulunamadı.', 1;
+    IF @Adet IS NULL OR @Adet < 1 OR @Adet > 100
+        THROW 50122, N'Satış adedi 1 ile 100 arasında olmalıdır.', 1;
+
+    DECLARE @Fiyat DECIMAL(10,2), @Stok INT, @Aktif BIT;
+    SELECT @Fiyat = Fiyat, @Stok = Stok, @Aktif = Aktif
+    FROM dbo.Supplementler WHERE SupplementID = @SupplementID;
+    IF @Fiyat IS NULL
+        THROW 50121, N'Seçilen ürün bulunamadı.', 1;
+    IF @Aktif = 0
+        THROW 50121, N'Seçilen ürün pasif durumda; satışı yapılamaz.', 1;
+    IF @Stok < @Adet
+        THROW 50123, N'Stok yetersiz: satış adedi mevcut stoktan fazla olamaz.', 1;
+
+    INSERT INTO dbo.SupplementSatislari (SupplementID, UyeID, Adet, BirimFiyat, ToplamTutar)
+    VALUES (@SupplementID, @UyeID, @Adet, @Fiyat, @Fiyat * @Adet);
+
+    SELECT SCOPE_IDENTITY() AS YeniID;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_SupplementSatis_Listele
+    @Arama NVARCHAR(100) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT  x.SatisID, x.UyeID,
+            m.Ad + N' ' + m.Soyad AS UyeAdSoyad,
+            x.SupplementID,
+            s.Ad + N' · ' + s.Marka AS SupplementAd,
+            s.Kategori,
+            x.Adet, x.BirimFiyat, x.ToplamTutar, x.SatisTarihi
+    FROM dbo.SupplementSatislari x
+    INNER JOIN dbo.Supplementler s ON s.SupplementID = x.SupplementID
+    INNER JOIN dbo.Uyeler m ON m.UyeID = x.UyeID
+    WHERE ISNULL(@Arama, N'') = N''
+       OR m.Ad LIKE N'%' + @Arama + N'%'
+       OR m.Soyad LIKE N'%' + @Arama + N'%'
+       OR s.Ad LIKE N'%' + @Arama + N'%'
+       OR s.Marka LIKE N'%' + @Arama + N'%'
+       OR s.Kategori LIKE N'%' + @Arama + N'%'
+    ORDER BY x.SatisTarihi DESC, x.SatisID DESC;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_SupplementSatis_Getir
+    @SatisID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT * FROM dbo.SupplementSatislari WHERE SatisID = @SatisID;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_SupplementSatis_Guncelle
+    @SatisID      INT,
+    @UyeID        INT,
+    @SupplementID INT,
+    @Adet         INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @EskiUrun INT, @EskiAdet INT;
+    SELECT @EskiUrun = SupplementID, @EskiAdet = Adet
+    FROM dbo.SupplementSatislari WHERE SatisID = @SatisID;
+    IF @EskiUrun IS NULL
+        THROW 50124, N'Güncellenecek satış kaydı bulunamadı.', 1;
+    IF NOT EXISTS (SELECT 1 FROM dbo.Uyeler WHERE UyeID = @UyeID)
+        THROW 50120, N'Seçilen üye bulunamadı.', 1;
+    IF @Adet IS NULL OR @Adet < 1 OR @Adet > 100
+        THROW 50122, N'Satış adedi 1 ile 100 arasında olmalıdır.', 1;
+
+    DECLARE @Fiyat DECIMAL(10,2), @Stok INT, @Aktif BIT;
+    SELECT @Fiyat = Fiyat, @Stok = Stok, @Aktif = Aktif
+    FROM dbo.Supplementler WHERE SupplementID = @SupplementID;
+    IF @Fiyat IS NULL OR (@Aktif = 0 AND @SupplementID <> @EskiUrun)
+        THROW 50121, N'Seçilen ürün pasif ya da bulunamadı; satışı yapılamaz.', 1;
+
+    DECLARE @Kullanilabilir INT = @Stok + CASE WHEN @EskiUrun = @SupplementID THEN @EskiAdet ELSE 0 END;
+    IF @Kullanilabilir < @Adet
+        THROW 50123, N'Stok yetersiz: satış adedi mevcut stoktan fazla olamaz.', 1;
+
+    UPDATE dbo.SupplementSatislari
+       SET UyeID = @UyeID, SupplementID = @SupplementID, Adet = @Adet,
+           BirimFiyat = @Fiyat, ToplamTutar = @Fiyat * @Adet
+     WHERE SatisID = @SatisID;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_SupplementSatis_Sil
+    @SatisID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT EXISTS (SELECT 1 FROM dbo.SupplementSatislari WHERE SatisID = @SatisID)
+        THROW 50124, N'Silinecek satış kaydı bulunamadı.', 1;
+
+    DELETE FROM dbo.SupplementSatislari WHERE SatisID = @SatisID;
+END
+GO
+
+
+CREATE OR ALTER PROCEDURE dbo.sp_Magaza_Ozet
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @AyBas DATE = DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1);
+    SELECT
+        (SELECT COUNT(*) FROM dbo.Supplementler WHERE Aktif = 1) AS AktifUrun,
+        (SELECT COUNT(*) FROM dbo.SupplementSatislari WHERE SatisTarihi >= @AyBas) AS BuAySatis,
+        (SELECT ISNULL(SUM(ToplamTutar), 0) FROM dbo.SupplementSatislari WHERE SatisTarihi >= @AyBas) AS BuAyGelir,
+        (SELECT COUNT(*) FROM dbo.Supplementler WHERE Aktif = 1 AND Stok <= 5) AS KritikStok,
+        (SELECT ISNULL(SUM(Stok), 0) FROM dbo.Supplementler WHERE Aktif = 1) AS ToplamStok;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_Rapor_MagazaSatisOzet
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT Yil, Ay, SatisSayisi, ToplamGelir
+    FROM dbo.vw_MagazaSatisOzet
+    ORDER BY Yil, Ay;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_Rapor_EnCokSatanSupplementler
+    @Top INT = 10
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT TOP (@Top) SupplementID, Urun, Kategori, SatisSayisi, SatilanAdet, ToplamGelir, Stok
+    FROM dbo.vw_EnCokSatanSupplementler
+    ORDER BY SatilanAdet DESC, ToplamGelir DESC, Urun;
 END
 GO
 

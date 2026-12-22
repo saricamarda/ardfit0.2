@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Reflection;
 using Microsoft.Data.SqlClient;
 
-namespace ArdFit;
+namespace Fit;
 
 
 public static class Ui

@@ -1,4 +1,4 @@
-namespace ArdFit;
+namespace Fit;
 
 
 public interface IRefreshable

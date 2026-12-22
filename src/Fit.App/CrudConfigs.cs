@@ -1,4 +1,4 @@
-namespace ArdFit;
+namespace Fit;
 
 
 public static class CrudConfigs
@@ -266,6 +266,84 @@ public static class CrudConfigs
         {
             ["KayitID"] = 8, ["UyeAdSoyad"] = 25, ["DersAdi"] = 22, ["Gun"] = 15,
             ["BaslangicSaati"] = 12, ["KayitTarihi"] = 18
+        }
+    };
+
+    public static CrudConfig Supplementler() => new()
+    {
+        Title = "Mağaza Ürünleri",
+        EntityName = "ürün",
+        KeyColumn = "SupplementID",
+        ListSp = "sp_Supplement_Listele",
+        InsertSp = "sp_Supplement_Ekle",
+        UpdateSp = "sp_Supplement_Guncelle",
+        DeleteSp = "sp_Supplement_Sil",
+        NewButtonText = "Yeni Ürün",
+        DeletePrompt = "Bu supplement ürününü silmek istediğinize emin misiniz?\n\nSatışı olan ürünler silinmez, pasife alınır (INSTEAD OF DELETE trigger).",
+        SoftDeleteColumn = "Aktif",
+        SoftDeleteMessage = "Ürünün mağaza satışları olduğu için silinmedi; pasife alındı (Aktif = Hayır).",
+        Fields = new[]
+        {
+            new FieldDef { Column = "Ad", Label = "Ürün Adı", Required = true, Placeholder = "Örn. Whey Protein 2280 g" },
+            new FieldDef { Column = "Marka", Label = "Marka", Required = true, Placeholder = "Örn. Hardline" },
+            new FieldDef
+            {
+                Column = "Kategori", Label = "Kategori", Kind = FieldKind.Combo, Required = true,
+                Items = new[] { "Protein", "Kreatin", "Amino Asit", "Vitamin", "Pre-Workout", "Yağ Yakıcı", "Enerji Barı" },
+                Default = "Protein"
+            },
+            new FieldDef { Column = "Miktar", Label = "Miktar (g / ml / adet)", Kind = FieldKind.Number, Min = 10, Max = 10000, Increment = 10, Default = 500 },
+            new FieldDef { Column = "Fiyat", Label = "Fiyat (₺)", Kind = FieldKind.Money, Min = 1, Max = 1_000_000, Increment = 50, Default = 500m, Required = true },
+            new FieldDef { Column = "Stok", Label = "Stok Adedi", Kind = FieldKind.Number, Min = 0, Max = 100000, Increment = 1, Default = 10 },
+            new FieldDef { Column = "Aktif", Label = "Aktif ürün", Kind = FieldKind.Bool, Default = true }
+        },
+        Headers = new()
+        {
+            ["SupplementID"] = "No", ["Ad"] = "Ürün", ["Marka"] = "Marka", ["Kategori"] = "Kategori",
+            ["Miktar"] = "Miktar", ["Fiyat"] = "Fiyat", ["Stok"] = "Stok", ["StokDurumu"] = "Durum", ["Aktif"] = "Aktif"
+        },
+        Weights = new()
+        {
+            ["SupplementID"] = 6, ["Ad"] = 22, ["Marka"] = 13, ["Kategori"] = 12,
+            ["Miktar"] = 9, ["Fiyat"] = 11, ["Stok"] = 8, ["StokDurumu"] = 10, ["Aktif"] = 8
+        }
+    };
+
+    public static CrudConfig SupplementSatislari() => new()
+    {
+        Title = "Mağaza Satışları",
+        EntityName = "mağaza satışı",
+        KeyColumn = "SatisID",
+        ListSp = "sp_SupplementSatis_Listele",
+        InsertSp = "sp_SupplementSatis_Ekle",
+        UpdateSp = "sp_SupplementSatis_Guncelle",
+        DeleteSp = "sp_SupplementSatis_Sil",
+        NewButtonText = "Yeni Satış",
+        DeletePrompt = "Bu mağaza satış kaydını silmek istediğinize emin misiniz?\n\nSatış silinince adet kadar stok ürüne geri eklenir.",
+        Fields = new[]
+        {
+            new FieldDef
+            {
+                Column = "UyeID", Label = "Üye", Kind = FieldKind.Combo, Required = true,
+                ComboSp = "sp_Uye_Kombo", ComboValue = "UyeID", ComboDisplay = "AdSoyad"
+            },
+            new FieldDef
+            {
+                Column = "SupplementID", Label = "Ürün", Kind = FieldKind.Combo, Required = true,
+                ComboSp = "sp_Supplement_Kombo", ComboValue = "SupplementID", ComboDisplay = "Etiket"
+            },
+            new FieldDef { Column = "Adet", Label = "Adet", Kind = FieldKind.Number, Min = 1, Max = 100, Increment = 1, Default = 1 }
+        },
+        Headers = new()
+        {
+            ["SatisID"] = "No", ["UyeAdSoyad"] = "Üye", ["SupplementAd"] = "Ürün", ["Kategori"] = "Kategori",
+            ["Adet"] = "Adet", ["BirimFiyat"] = "Birim Fiyat", ["ToplamTutar"] = "Toplam", ["SatisTarihi"] = "Satış Tarihi"
+        },
+        HiddenColumns = new() { "UyeID", "SupplementID" },
+        Weights = new()
+        {
+            ["SatisID"] = 6, ["UyeAdSoyad"] = 19, ["SupplementAd"] = 22, ["Kategori"] = 11,
+            ["Adet"] = 7, ["BirimFiyat"] = 11, ["ToplamTutar"] = 11, ["SatisTarihi"] = 15
         }
     };
 }

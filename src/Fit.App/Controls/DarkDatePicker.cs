@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 
-namespace ArdFit;
+namespace Fit;
 
 
 public sealed class DarkDatePicker : UserControl

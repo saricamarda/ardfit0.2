@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace ArdFit;
+namespace Fit;
 
 
 public sealed class MainForm : Form
@@ -9,7 +9,7 @@ public sealed class MainForm : Form
 
     public static readonly (string Key, string Menu, PageMeta Meta)[] NavItems =
     {
-        ("dashboard", "Genel Bakış",     new("Genel Bakış",          "ArdFit performans özeti ve güncel hareketler")),
+        ("dashboard", "Genel Bakış",     new("Genel Bakış",          "FIT performans özeti ve güncel hareketler")),
         ("uyeler",     "Üyeler",         new("Üyeler",              "Üye kayıtlarını yönetin, arayın ve güncelleyin")),
         ("planlar",    "Üyelik Planları",new("Üyelik Planları",     "Paketleri, süreleri ve fiyatları yönetin")),
         ("egitmenler", "Eğitmenler",     new("Eğitmenler",          "Eğitmen kadrosu ve maaş bilgileri")),
@@ -17,7 +17,10 @@ public sealed class MainForm : Form
         ("uyelikler",  "Üyelikler",      new("Üyelikler",           "Üye–plan eşleşmeleri ve geçerlilik süreleri")),
         ("odemeler",   "Ödemeler",       new("Ödemeler",            "Tahsilat kayıtları ve ödeme yöntemleri")),
         ("kayitlar",   "Ders Kayıtları", new("Ders Kayıtları",      "Üyelerin derslere kaydı (kapasite kontrollü)")),
-        ("raporlar",   "Raporlar",       new("Raporlar",            "Özel sorgular, view sonuçları ve denetim kayıtları"))
+        ("magaza",     "Mağaza",         new("Mağaza",              "Supplement vitrini, stok durumu ve hızlı satış")),
+        ("urunler",    "Mağaza Ürünleri", new("Mağaza Ürünleri",    "Supplement ürünleri, fiyatlar ve stok yönetimi")),
+        ("satislar",   "Mağaza Satışları", new("Mağaza Satışları",  "Satış kayıtları; düzenleme ve silme (stok otomatik güncellenir)")),
+        ("raporlar",   "Raporlar",       new("Raporlar",            "Özel sorgular, view sonuçları, mağaza raporları ve denetim kayıtları"))
     };
 
     private AppSettings _settings;
@@ -38,7 +41,7 @@ public sealed class MainForm : Form
         AppSettings.Current = settings;
         Db.ConnectionString = settings.ConnectionString;
 
-        Text = "ArdFit — Spor Salonu Yönetim Sistemi";
+        Text = "FIT — Spor Salonu Yönetim Sistemi";
         BackColor = Theme.Bg;
         ForeColor = Theme.Text;
         Font = Theme.F(9.5f);
@@ -112,7 +115,7 @@ public sealed class MainForm : Form
         var mark = new Panel { Location = new Point(18, 20), Size = new Size(40, 40), BackColor = Theme.Accent };
         mark.Controls.Add(new Label
         {
-            Text = "A",
+            Text = "F",
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleCenter,
             Font = Theme.Display(19, FontStyle.Bold),
@@ -130,12 +133,7 @@ public sealed class MainForm : Form
         };
         brand.Controls.Add(new Label
         {
-            Text = "ARD", AutoSize = true, Font = Theme.Display(19, FontStyle.Bold),
-            ForeColor = Theme.Text, BackColor = Color.Transparent, Margin = new Padding(0)
-        });
-        brand.Controls.Add(new Label
-        {
-            Text = "FIT", AutoSize = true, Font = Theme.Display(19, FontStyle.Bold),
+            Text = "FIT", AutoSize = true, Font = Theme.Display(22, FontStyle.Bold),
             ForeColor = Theme.Accent, BackColor = Color.Transparent, Margin = new Padding(0)
         });
         var tagline = new Label
@@ -212,7 +210,7 @@ public sealed class MainForm : Form
 
         footer.Controls.Add(new Label
         {
-            Text = "ArdFit v1.0  ·  VTYS Dönem Projesi",
+            Text = "FIT v1.1  ·  VTYS Dönem Projesi",
             AutoSize = true,
             Font = Theme.F(8),
             ForeColor = Theme.Muted,
@@ -333,6 +331,9 @@ public sealed class MainForm : Form
         "uyelikler" => new CrudPage(CrudConfigs.Uyelikler()),
         "odemeler"  => new CrudPage(CrudConfigs.Odemeler()),
         "kayitlar"  => new CrudPage(CrudConfigs.Kayitlar()),
+        "magaza"    => new StorePage(),
+        "urunler"   => new CrudPage(CrudConfigs.Supplementler()),
+        "satislar"  => new CrudPage(CrudConfigs.SupplementSatislari()),
         "raporlar"  => new ReportsPage(),
         _ => throw new ArgumentException("Bilinmeyen sayfa: " + key)
     };
@@ -350,7 +351,7 @@ public sealed class MainForm : Form
         msg.MaximumSize = new Size(820, 0);
         msg.Location = new Point(4, 46);
         var hint = Ui.Label(
-            "Bağlantı dizesini kontrol edip tekrar deneyin. Varsayılan: Server=localhost;Database=ArdFitDB;Integrated Security=True;",
+            "Bağlantı dizesini kontrol edip tekrar deneyin. Varsayılan: Server=localhost;Database=FitDB;Integrated Security=True;",
             8.5f, Theme.Muted);
         hint.Location = new Point(4, 110);
         var retry = Ui.PrimaryButton("Tekrar Dene", 140);
@@ -483,6 +484,15 @@ public sealed class MainForm : Form
         if (_pages.TryGetValue(key, out var page) && page is ReportsPage reports)
         {
             reports.ShowReport(index);
+            Application.DoEvents();
+        }
+    }
+
+    public void PrepareStoreForScreenshot()
+    {
+        if (_pages.TryGetValue("magaza", out var page) && page is StorePage store)
+        {
+            store.PrepareForScreenshot();
             Application.DoEvents();
         }
     }

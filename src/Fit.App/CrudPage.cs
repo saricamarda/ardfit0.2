@@ -2,7 +2,7 @@ using System.Data;
 using System.Globalization;
 using Microsoft.Data.SqlClient;
 
-namespace ArdFit;
+namespace Fit;
 
 
 public sealed class CrudPage : UserControl, IRefreshable

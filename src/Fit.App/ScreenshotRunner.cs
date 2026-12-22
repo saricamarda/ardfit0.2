@@ -1,6 +1,6 @@
 using System.Drawing.Imaging;
 
-namespace ArdFit;
+namespace Fit;
 
 
 public static class ScreenshotRunner
@@ -29,7 +29,11 @@ public static class ScreenshotRunner
             ("odemeler", "07-odemeler.png", () => form.SelectFirstRowForScreenshot("odemeler")),
             ("kayitlar", "08-ders-kayitlari.png", () => form.SelectFirstRowForScreenshot("kayitlar")),
             ("raporlar", "09-rapor-en-cok-odeyen.png", () => form.SelectReportForScreenshot("raporlar", 1)),
-            ("raporlar", "10-rapor-denetim.png", () => form.SelectReportForScreenshot("raporlar", 7))
+            ("raporlar", "10-rapor-denetim.png", () => form.SelectReportForScreenshot("raporlar", 7)),
+            ("magaza", "11-magaza.png", () => form.PrepareStoreForScreenshot()),
+            ("urunler", "12-magaza-urunleri.png", () => form.SelectFirstRowForScreenshot("urunler")),
+            ("satislar", "13-magaza-satislari.png", () => form.SelectFirstRowForScreenshot("satislar")),
+            ("raporlar", "14-rapor-magaza.png", () => form.SelectReportForScreenshot("raporlar", 9))
         };
 
         foreach (var (key, fileName, prepare) in shots)

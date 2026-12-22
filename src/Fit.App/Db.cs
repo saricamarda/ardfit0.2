@@ -1,7 +1,7 @@
 using System.Data;
 using Microsoft.Data.SqlClient;
 
-namespace ArdFit;
+namespace Fit;
 
 
 public static class Db

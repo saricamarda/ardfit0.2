@@ -1,5 +1,5 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/ArdFit.App/ArdFit.App.csproj" />
+    <Project Path="src/Fit.App/Fit.App.csproj" />
   </Folder>
 </Solution>

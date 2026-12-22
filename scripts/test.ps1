@@ -1,7 +1,7 @@
 
 param(
     [string]$Server = "localhost",
-    [string]$Database = "ArdFitDB"
+    [string]$Database = "FitDB"
 )
 
 $ErrorActionPreference = "Stop"
@@ -12,7 +12,7 @@ if (-not (Test-Path $sqlFile)) {
     throw "Test dosyası bulunamadı: $sqlFile"
 }
 
-Write-Host "ARDFIT testleri çalıştırılıyor..." -ForegroundColor Yellow
+Write-Host "FIT testleri çalıştırılıyor..." -ForegroundColor Yellow
 Write-Host ("Sunucu: {0} / Veritabanı: {1}" -f $Server, $Database) -ForegroundColor DarkGray
 
 $output = & sqlcmd -S $Server -d $Database -E -C -b -f 65001 -i $sqlFile 2>&1

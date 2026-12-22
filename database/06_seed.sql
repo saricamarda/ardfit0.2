@@ -1,5 +1,5 @@
 
-USE ArdFitDB;
+USE FitDB;
 GO
 SET NOCOUNT ON;
 GO
@@ -160,6 +160,52 @@ BEGIN
     FROM @KayitSeed s
     INNER JOIN dbo.Uyeler m ON m.Telefon = s.Telefon
     INNER JOIN dbo.Dersler d ON d.DersAdi = s.DersAdi AND d.Gun = s.Gun;
+
+    
+    IF NOT EXISTS (SELECT 1 FROM dbo.Supplementler)
+    BEGIN
+        INSERT INTO dbo.Supplementler (Ad, Marka, Kategori, Miktar, Fiyat, Stok, Aktif) VALUES
+            (N'Whey Protein 2280 g',      N'Hardline',     N'Protein',     2280, 1899.00, 24, 1),
+            (N'Whey Protein 900 g',       N'Bigjoy',       N'Protein',      900,  799.00, 35, 1),
+            (N'Whey Isolate 1600 g',      N'Proteinocean', N'Protein',     1600, 1499.00, 12, 1),
+            (N'Kreatin Monohidrat 300 g', N'Proteinocean', N'Kreatin',      300,  349.00, 40, 1),
+            (N'BCAA 2:1:1 500 g',         N'SSN',          N'Amino Asit',   500,  549.00, 18, 1),
+            (N'Pre-Workout 510 g',        N'HIQ',          N'Pre-Workout',  510,  699.00, 15, 1),
+            (N'L-Carnitine 1000 ml',      N'Olimp',        N'Yağ Yakıcı',  1000,  459.00, 22, 1),
+            (N'Multivitamin 120 Tablet',  N'Hardline',     N'Vitamin',      120,  289.00, 30, 1),
+            (N'Protein Bar 12''li',       N'Bigjoy',       N'Enerji Barı',  720,  420.00, 26, 1),
+            (N'Omega 3 200 Kapsül',       N'Nutrend',      N'Vitamin',      200,  379.00,  0, 1);
+
+        
+        DECLARE @SatisSeed TABLE (Telefon NVARCHAR(20), Urun NVARCHAR(80), Marka NVARCHAR(50), Adet INT, GunOnce INT);
+        INSERT INTO @SatisSeed (Telefon, Urun, Marka, Adet, GunOnce) VALUES
+            (N'05001000001', N'Whey Protein 2280 g',      N'Hardline',     1,  9),
+            (N'05001000002', N'Kreatin Monohidrat 300 g', N'Proteinocean', 2, 12),
+            (N'05001000002', N'Protein Bar 12''li',       N'Bigjoy',       1, 12),
+            (N'05001000003', N'Whey Protein 900 g',       N'Bigjoy',       1, 20),
+            (N'05001000004', N'Pre-Workout 510 g',        N'HIQ',          1,  6),
+            (N'05001000004', N'BCAA 2:1:1 500 g',         N'SSN',          1,  6),
+            (N'05001000005', N'L-Carnitine 1000 ml',      N'Olimp',        2, 15),
+            (N'05001000006', N'Whey Isolate 1600 g',      N'Proteinocean', 1, 25),
+            (N'05001000007', N'Multivitamin 120 Tablet',  N'Hardline',     1,  5),
+            (N'05001000008', N'Whey Protein 2280 g',      N'Hardline',     2,  3),
+            (N'05001000009', N'Kreatin Monohidrat 300 g', N'Proteinocean', 1,  2),
+            (N'05001000010', N'Protein Bar 12''li',       N'Bigjoy',       3,  8),
+            (N'05001000011', N'Whey Protein 900 g',       N'Bigjoy',       2, 14),
+            (N'05001000012', N'BCAA 2:1:1 500 g',         N'SSN',          1,  1);
+
+        
+        INSERT INTO dbo.SupplementSatislari (SupplementID, UyeID, Adet, BirimFiyat, ToplamTutar, SatisTarihi)
+        SELECT  s.SupplementID,
+                m.UyeID,
+                x.Adet,
+                s.Fiyat,
+                s.Fiyat * x.Adet,
+                DATEADD(DAY, -x.GunOnce, SYSDATETIME())
+        FROM @SatisSeed x
+        INNER JOIN dbo.Uyeler m ON m.Telefon = x.Telefon
+        INNER JOIN dbo.Supplementler s ON s.Ad = x.Urun AND s.Marka = x.Marka;
+    END
 END
 GO
 

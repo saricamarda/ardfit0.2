@@ -1,7 +1,7 @@
 using System.Data;
 using Microsoft.Data.SqlClient;
 
-namespace ArdFit;
+namespace Fit;
 
 
 public sealed class ReportsPage : UserControl, IRefreshable
@@ -93,7 +93,7 @@ public sealed class ReportsPage : UserControl, IRefreshable
         new()
         {
             Title = "Denetim Kayıtları",
-            Description = "Trigger'ların üye, ödeme ve ders silme işlemleri için yazdığı log kayıtları.",
+            Description = "Trigger'ların üye, ödeme, ders ve mağaza işlemleri için yazdığı log kayıtları.",
             Sp = "sp_Denetim_Listele",
             Headers = new()
             {
@@ -102,6 +102,28 @@ public sealed class ReportsPage : UserControl, IRefreshable
             },
             Hidden = new[] { "DenetimID" },
             Weights = new[] { ("TabloAdi", 10f), ("Islem", 11f), ("KayitID", 8f), ("Aciklama", 42f), ("Kullanici", 18f), ("Tarih", 16f) }
+        },
+        new()
+        {
+            Title = "Mağaza Satış Özeti",
+            Description = "Son 12 ayın mağaza (supplement) satış adedi ve toplam geliri (vw_MagazaSatisOzet).",
+            Sp = "sp_Rapor_MagazaSatisOzet",
+            Headers = new() { ["Yil"] = "Yıl", ["Ay"] = "Ay", ["SatisSayisi"] = "Satış Sayısı", ["ToplamGelir"] = "Toplam Gelir" },
+            Weights = new[] { ("Yil", 16f), ("Ay", 12f), ("SatisSayisi", 28f), ("ToplamGelir", 44f) }
+        },
+        new()
+        {
+            Title = "En Çok Satan Supplementler",
+            Description = "Ürün başına satılan adet, toplam gelir ve kalan stok (vw_EnCokSatanSupplementler).",
+            Sp = "sp_Rapor_EnCokSatanSupplementler",
+            Params = new[] { Db.P("@Top", 10) },
+            Headers = new()
+            {
+                ["Urun"] = "Ürün", ["Kategori"] = "Kategori", ["SatisSayisi"] = "Satış Sayısı", ["SatilanAdet"] = "Satılan Adet",
+                ["ToplamGelir"] = "Toplam Gelir", ["Stok"] = "Kalan Stok"
+            },
+            Hidden = new[] { "SupplementID" },
+            Weights = new[] { ("Urun", 34f), ("Kategori", 14f), ("SatisSayisi", 12f), ("SatilanAdet", 12f), ("ToplamGelir", 14f), ("Stok", 12f) }
         }
     };
 
@@ -251,7 +273,10 @@ public sealed class ReportsPage : UserControl, IRefreshable
 
         try
         {
-            var table = Db.Query(def.Sp, def.Params);
+            // Rapor tanımları statik tutulduğu için parametreler her çağrıda yeniden üretilmeli
+            // (aynı SqlParameter nesnesi ikinci bir komuta eklenemez).
+            var freshParams = def.Params.Select(p => Db.P(p.ParameterName, p.Value)).ToArray();
+            var table = Db.Query(def.Sp, freshParams);
             _grid.DataSource = table;
 
             foreach (var hidden in def.Hidden)

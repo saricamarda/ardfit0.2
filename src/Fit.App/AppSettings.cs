@@ -1,13 +1,13 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace ArdFit;
+namespace Fit;
 
 
 public sealed class AppSettings
 {
     public const string DefaultConnectionString =
-        "Server=localhost;Database=ArdFitDB;Integrated Security=True;TrustServerCertificate=True;Encrypt=False;";
+        "Server=localhost;Database=FitDB;Integrated Security=True;TrustServerCertificate=True;Encrypt=False;";
 
     public static string FilePath => Path.Combine(AppContext.BaseDirectory, "appsettings.json");
 
@@ -33,7 +33,7 @@ public sealed class AppSettings
             
         }
 
-        var env = Environment.GetEnvironmentVariable("ARDFIT_CONNECTION");
+        var env = Environment.GetEnvironmentVariable("FIT_CONNECTION");
         if (!string.IsNullOrWhiteSpace(env))
             settings.ConnectionString = env;
 

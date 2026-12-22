@@ -1,7 +1,7 @@
 
 param(
     [string]$Server = "localhost",
-    [string]$Database = "ArdFitDB"
+    [string]$Database = "FitDB"
 )
 
 $ErrorActionPreference = "Stop"
@@ -20,7 +20,7 @@ function Invoke-SqlFile {
     }
 }
 
-Write-Host "ARDFIT veritabanı kuruluyor..." -ForegroundColor Yellow
+Write-Host "FIT veritabanı kuruluyor..." -ForegroundColor Yellow
 Write-Host ("Sunucu: {0} / Veritabanı: {1}" -f $Server, $Database) -ForegroundColor DarkGray
 
 Invoke-SqlFile (Join-Path $root "database\00_create_database.sql") $null
@@ -33,4 +33,4 @@ Invoke-SqlFile (Join-Path $root "database\06_seed.sql") $Database
 
 Write-Host ""
 Write-Host "Kurulum tamamlandı." -ForegroundColor Green
-Write-Host "Uygulamayı çalıştırmak için: dotnet run --project src\ArdFit.App" -ForegroundColor DarkGray
+Write-Host "Uygulamayı çalıştırmak için: dotnet run --project src\Fit.App" -ForegroundColor DarkGray
