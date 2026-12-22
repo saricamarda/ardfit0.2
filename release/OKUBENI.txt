@@ -1,0 +1,24 @@
+FIT — Spor Salonu Yönetim Sistemi  ·  v1.1.0
+=================================================
+
+BU KLASÖRDEKİ DOSYALAR
+  Fit.exe          : Uygulamanın kendisi (Windows 64 bit, tek dosya,
+                     .NET kurulumu GEREKMEZ; gerekli her şey içinde).
+  appsettings.json : Bağlantı ayarı. Varsayılan:
+                     Server=localhost;Database=FitDB;...
+
+NASIL ÇALIŞTIRILIR
+  1) Veritabanını kur (tek dosya):
+       sqlcmd -S localhost -E -C -b -f 65001 -i database\FitDB_TekDosya.sql
+     (SSMS ile de olur: database\FitDB_TekDosya.sql dosyasını aç, F5.)
+  2) Fit.exe'ye çift tıkla.
+
+  Sunucu adın localhost değilse:
+     - Uygulamadaki "Bağlantı Ayarları" penceresinden düzelt, veya
+     - appsettings.json içindeki ConnectionString satırını elle düzelt.
+
+NOTLAR
+  - Program "Fit.exe" olarak derlenmiştir; sürüm 1.1.0 (Mağaza modülü dahil).
+  - Windows SmartScreen "bilinmeyen yayıncı" uyarısı verirse
+    "Ek bilgi > Yine de çalıştır" deyin; dosya imzasızdır.
+  - Test edildi: temiz FitDB kurulumu + 105/105 test + 14 ekran görüntüsü.

@@ -41,6 +41,7 @@ Projeyi konu konu ayırarak adım adım commit'ledim; böylece her aşamada ne y
 3. `docs+site` — README, ER diyagramı ve statik tanıtım sayfası.
 4. **`feat(store)` (v1.1.0)** — Projenin adı **ARDFIT → FIT** olarak değiştirildi (veritabanı adı dahil: `FitDB`), yeni **Mağaza (supplement satış)** modülü eklendi: 2 yeni tablo, 14 yeni hazır komut, 2 yeni view, 3 yeni trigger, 3 yeni index, 3 yeni uygulama sayfası, 2 yeni rapor, 27 yeni test ve güncel ekran görüntüleri.
 5. **`feat(db): tek dosya`** — Bütün SQL kurulumu tek dosyada toplandı: `database/FitDB_TekDosya.sql` (yedi adım tek dosyada) ve onu üreten `scripts/tek-dosya.ps1`; `deploy.ps1 -SingleFile` ile tek dosyadan kurulum.
+6. **`release`** — Derlenmiş tek dosya uygulama: `release/Fit.exe` (v1.1.0, .NET gerektirmez), `appsettings.json` ve `OKUBENI.txt`; `v1.1.0` etiketi.
 
 ---
 
@@ -319,6 +320,24 @@ dotnet run --project src\Fit.App
 
 ```powershell
 dotnet build Fit.slnx
+```
+
+### Hazır exe (derlemeden çalıştırma)
+
+Depodaki **`release/Fit.exe`** dosyası uygulamanın derlenmiş hâlidir (sürüm 1.1.0, Mağaza modülü dahil). Tek dosyadır ve **.NET kurulumu gerektirmez**; gerekli her şey exe'nin içinde. Veritabanını kurduktan sonra çift tıklamanız yeterli:
+
+```
+release\Fit.exe
+release\appsettings.json   (bağlantı ayarı — gerekirse düzenleyin)
+release\OKUBENI.txt        (kısa kullanım notu)
+```
+
+Bu exe'yi kendiniz yeniden üretmek için:
+
+```powershell
+dotnet publish src\Fit.App\Fit.App.csproj -c Release -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+  -p:EnableCompressionInSingleFile=true -p:DebugType=none -o release
 ```
 
 ### Testleri çalıştırma
